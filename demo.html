@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🐻 2D Game Story Cutscene Demo 🐭</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=Prompt:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body {
+      background: #1e1e24;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      font-family: 'Prompt', sans-serif;
+    }
+    .demo-wrapper {
+      max-width: 480px;
+      width: 100%;
+      text-align: center;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+    h2 {
+      font-family: 'Mitr', sans-serif;
+      margin-bottom: 10px;
+      color: #ff85a2;
+    }
+    .subtitle {
+      font-size: 0.9em;
+      color: #ccc;
+      margin-bottom: 25px;
+    }
+    .mockup-container {
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto;
+      background: #111;
+      border: 8px solid #333;
+      border-radius: 30px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+      overflow: hidden;
+      position: relative;
+    }
+    .game-screen {
+      width: 100%;
+      height: 480px;
+      position: relative;
+      background: #ffe5ec;
+      overflow: hidden;
+    }
+    .bg-scene {
+      position: absolute;
+      width: 110%;
+      height: 110%;
+      left: -5%;
+      top: -5%;
+      background: url('jigsaw_puzzle_image.jpg') no-repeat center center;
+      background-size: cover;
+      filter: brightness(0.95);
+      transition: transform 2.5s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+    .pulse-overlay {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      background: rgba(255, 105, 180, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s;
+      z-index: 10;
+    }
+    .heart-burst {
+      position: absolute;
+      top: 40%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      font-size: 80px;
+      transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      z-index: 11;
+      pointer-events: none;
+    }
+    .character {
+      position: absolute;
+      bottom: 0;
+      width: 160px;
+      height: 320px;
+      transition: left 1.5s cubic-bezier(0.25, 0.8, 0.25, 1), 
+                  right 1.5s cubic-bezier(0.25, 0.8, 0.25, 1), 
+                  transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      z-index: 2;
+    }
+    .character img {
+      height: 100%;
+      width: 100%;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+    }
+    .bubble-pop {
+      position: absolute;
+      background: white;
+      border: 3px solid #111;
+      border-radius: 18px;
+      padding: 10px 15px;
+      font-size: 0.8em;
+      font-weight: bold;
+      color: #111;
+      box-shadow: 4px 4px 0 rgba(0,0,0,0.15);
+      opacity: 0;
+      transform: scale(0);
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s;
+      z-index: 5;
+      max-width: 190px;
+      line-height: 1.35;
+    }
+    .bubble-bear {
+      top: 60px;
+      left: 20px;
+    }
+    .bubble-mouse {
+      top: 90px;
+      right: 20px;
+    }
+    .bubble-bear::after {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      left: 25px;
+      border-width: 5px;
+      border-style: solid;
+      border-color: #111 transparent transparent transparent;
+    }
+    .bubble-mouse::after {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      right: 25px;
+      border-width: 5px;
+      border-style: solid;
+      border-color: #111 transparent transparent transparent;
+    }
+    .narr-box {
+      position: absolute;
+      bottom: 20px;
+      left: 5%;
+      width: 90%;
+      background: rgba(0,0,0,0.85);
+      border: 2px solid #ff85a2;
+      color: white;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 0.85em;
+      text-align: center;
+      box-sizing: border-box;
+      z-index: 8;
+      min-height: 50px;
+      line-height: 1.4;
+    }
+    .controls {
+      background: #222;
+      padding: 15px;
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      border-top: 4px solid #333;
+    }
+    .ctrl-btn {
+      font-family: 'Prompt', sans-serif;
+      font-weight: 600;
+      border: 3px solid #111;
+      padding: 10px 20px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 0.95em;
+      box-shadow: 4px 4px 0 #111;
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+    .ctrl-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 #111;
+    }
+    .ctrl-btn-primary {
+      background: #e5383b;
+      color: white;
+    }
+    .ctrl-btn-secondary {
+      background: #444;
+      color: white;
+      border-color: #555;
+      box-shadow: 4px 4px 0 #333;
+    }
+    .ctrl-btn-secondary:active {
+      box-shadow: 2px 2px 0 #333;
+    }
+    .floating-heart {
+      position: absolute;
+      font-size: 24px;
+      color: #ff5f56;
+      animation: floatUp 2s ease-out forwards;
+      pointer-events: none;
+      z-index: 9;
+    }
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) scale(0.5);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-120px) scale(1.2) rotate(20deg);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="demo-wrapper">
+    <h2>2D Game Cutscene Animation Demo 🐻❤️🐭</h2>
+    <p class="subtitle">คลิกที่ปุ่มเพื่อสัมผัสความรู้สึกช่วงเวลา "สบตากันครั้งแรกใต้ต้นบักค้อ" แบบอนิเมชัน 2D ในเกมครับ</p>
+
+    <div class="mockup-container">
+      <div class="game-screen" id="gameScreen">
+        <!-- Background -->
+        <div class="bg-scene" id="bgScene"></div>
+        <!-- Pulse Glow -->
+        <div class="pulse-overlay" id="pulseOverlay"></div>
+        <!-- Heart burst -->
+        <div class="heart-burst" id="heartBurst">❤️</div>
+
+        <!-- P Bear -->
+        <div class="character" id="bearChar" style="left: -170px;">
+          <img src="bear_academy.jpg" alt="พี่หมี">
+        </div>
+
+        <!-- Nong Noo Ya -->
+        <div class="character" id="mouseChar" style="right: -170px; transform: scaleX(-1);">
+          <img src="mouse_farm.jpg" alt="น้องหนูยา">
+        </div>
+
+        <!-- Speech Bubbles -->
+        <div class="bubble-pop bubble-bear" id="bubbleBear">
+          อยากเจอเด็กเกษตรต้องไปที่ไหนคร้าบบบ? 🐻❓
+        </div>
+        <div class="bubble-pop bubble-mouse" id="bubbleMouse">
+          เจอได้ตามแปลงผักค่ะ 🐭🌾
+        </div>
+
+        <!-- Dialogue Narration Box -->
+        <div class="narr-box" id="narrBox">
+          แตะปุ่มด้านล่างเพื่อเริ่มการเล่นเนื้อเรื่อง...
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="controls">
+        <button class="ctrl-btn ctrl-btn-primary" onclick="playScene()" id="btnPlay">เริ่มอนิเมชัน ▶️</button>
+        <button class="ctrl-btn ctrl-btn-secondary" onclick="resetScene()">รีเซ็ต 🔄</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const bear = document.getElementById('bearChar');
+    const mouse = document.getElementById('mouseChar');
+    const bBear = document.getElementById('bubbleBear');
+    const bMouse = document.getElementById('bubbleMouse');
+    const bg = document.getElementById('bgScene');
+    const pulse = document.getElementById('pulseOverlay');
+    const burst = document.getElementById('heartBurst');
+    const narr = document.getElementById('narrBox');
+    const btnPlay = document.getElementById('btnPlay');
+    const screen = document.getElementById('gameScreen');
+
+    let animTimer = null;
+
+    // Web Audio Sound blips
+    function playBeep(type) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        
+        if (type === 'pop') {
+          osc.frequency.setValueAtTime(450, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(700, ctx.currentTime + 0.1);
+          gain.gain.setValueAtTime(0.1, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.12);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.12);
+        } else if (type === 'love') {
+          osc.frequency.setValueAtTime(523.25, ctx.currentTime); // C5
+          osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.1); // E5
+          osc.frequency.setValueAtTime(783.99, ctx.currentTime + 0.2); // G5
+          gain.gain.setValueAtTime(0.12, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.45);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.45);
+        }
+      } catch (e) {}
+    }
+
+    function spawnHeart(x, y) {
+      const heart = document.createElement('div');
+      heart.classList.add('floating-heart');
+      heart.innerText = '💖';
+      heart.style.left = x + 'px';
+      heart.style.top = y + 'px';
+      screen.appendChild(heart);
+      setTimeout(() => heart.remove(), 2000);
+    }
+
+    window.resetScene = function() {
+      clearTimeout(animTimer);
+      bear.style.left = '-170px';
+      bear.style.transform = 'scale(1)';
+      
+      mouse.style.right = '-170px';
+      mouse.style.transform = 'scaleX(-1) scale(1)';
+      
+      bBear.style.transform = 'scale(0)';
+      bBear.style.opacity = '0';
+      
+      bMouse.style.transform = 'scale(0)';
+      bMouse.style.opacity = '0';
+      
+      bg.style.transform = 'scale(1)';
+      pulse.style.opacity = '0';
+      burst.style.transform = 'translate(-50%, -50%) scale(0)';
+      narr.innerHTML = 'แตะปุ่มด้านล่างเพื่อเริ่มการเล่นเนื้อเรื่อง...';
+      
+      btnPlay.disabled = false;
+      btnPlay.innerText = 'เริ่มอนิเมชัน ▶️';
+    };
+
+    window.playScene = function() {
+      btnPlay.disabled = true;
+      btnPlay.innerText = 'กำลังเล่น...';
+      
+      // Phase 1: Characters Walk-in
+      narr.innerHTML = 'พี่หมีหนุ่มโปรแกรมเมอร์และน้องหนูยาสาวสัตวศาสตร์ เดินสวนกันที่ข้างแปลงผัก...';
+      bear.style.left = '20px';
+      mouse.style.right = '20px';
+      playBeep('pop');
+
+      animTimer = setTimeout(() => {
+        // Phase 2: P'Bear Speaks
+        narr.innerHTML = 'พี่หมีแกล้งถามพิกัดด้วยใจที่เต้นรัว...';
+        bBear.style.opacity = '1';
+        bBear.style.transform = 'scale(1)';
+        playBeep('pop');
+
+        animTimer = setTimeout(() => {
+          // Phase 3: Nong Noo Ya Responds
+          narr.innerHTML = 'หนูยาหันมาพูดตอบด้วยรอยยิ้มสดใส';
+          bMouse.style.opacity = '1';
+          bMouse.style.transform = 'scale(1)';
+          playBeep('pop');
+
+          animTimer = setTimeout(() => {
+            // Phase 4: Lock Eyes / สบตากัน (Romantic Action)
+            narr.innerHTML = '<strong>*ตึกตัก!*</strong> ทันใดนั้น ทั้งสองหันมาสบตาประสานกันตรงๆ ใต้ร่มเงาต้นบักค้อ...';
+            
+            // Zoom camera/background
+            bg.style.transform = 'scale(1.15)';
+            
+            // Hide bubbles
+            bBear.style.transform = 'scale(0)';
+            bBear.style.opacity = '0';
+            bMouse.style.transform = 'scale(0)';
+            bMouse.style.opacity = '0';
+            
+            // Characters step forward closer
+            bear.style.left = '70px';
+            mouse.style.right = '70px';
+            
+            // Screen Glow Pulse
+            pulse.style.opacity = '1';
+            playBeep('love');
+
+            animTimer = setTimeout(() => {
+              // Heartbeat bounce scale
+              bear.style.transform = 'scale(1.08)';
+              mouse.style.transform = 'scaleX(-1) scale(1.08)';
+              
+              // Love burst
+              burst.style.transform = 'translate(-50%, -50%) scale(1)';
+              
+              // Spawn multiple floating hearts around eye contact area
+              for(let i=0; i<8; i++) {
+                setTimeout(() => {
+                  const rx = 150 + Math.random() * 100;
+                  const ry = 150 + Math.random() * 100;
+                  spawnHeart(rx, ry);
+                }, i * 150);
+              }
+
+              narr.innerHTML = '💖 เวลาเหมือนจะหยุดหมุน... โลกที่เคยเงียบเหงาถูกแต่งแต้มด้วยสีชมพูในทันที!';
+              
+              animTimer = setTimeout(() => {
+                pulse.style.opacity = '0';
+                btnPlay.disabled = false;
+                btnPlay.innerText = 'เล่นอีกครั้ง ▶️';
+              }, 2000);
+            }, 600);
+          }, 2500);
+        }, 2200);
+      }, 2000);
+    };
+  </script>
+</body>
+</html>
