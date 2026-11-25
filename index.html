@@ -2,159 +2,60 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>🐻 Debug หัวใจ ยัยสัตวศาสตร์ 🐭</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#faf7f2">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Heartlog">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Heartlog · สมุดบันทึกหัวใจ</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&family=Prompt:wght@300;400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-  <!-- Canvas Confetti CDN -->
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Thai:wght@500;600&family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css">
 </head>
 <body>
-  <div class="app-container">
-
-    <!-- Core Game Viewport -->
-    <div class="game-viewport" id="gameViewport">
-
-      <!-- Game Background layer -->
-      <div class="game-bg" id="gameBg"></div>
-
-      <!-- Romantic Glow overlay -->
-      <div class="pink-pulse-overlay" id="pinkPulse"></div>
-
-      <!-- Floating Heart Burst -->
-      <div class="heart-burst" id="heartBurst">❤️</div>
-
-      <!-- Floating hearts container -->
-      <div class="particle-container" id="particleContainer"></div>
-
-      <!-- 2D Character Sprites Positions -->
-      <div class="char-pos char-left" id="charLeft">
-        <img src="" alt="Left Character" data-transparent="true">
+  <div class="app">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow" id="pageEyebrow">Heartlog</p>
+        <h1 id="pageTitle">วันนี้</h1>
       </div>
-      <div class="char-pos char-right" id="charRight">
-        <img src="" alt="Right Character" data-transparent="true">
-      </div>
-      <div class="char-pos char-center" id="charCenter">
-        <img src="" alt="Center Character" data-transparent="true">
-      </div>
-
-      <!-- Pop Dialogue Speech Bubbles (Classic style) -->
-      <div class="pop-bubble bubble-left" id="popBubbleLeft"></div>
-      <div class="pop-bubble bubble-right" id="popBubbleRight"></div>
-
-      <!-- Overlay Minigame 1: Gate Question -->
-      <div class="game-overlay gate-overlay" id="gateOverlay">
-        <div class="gate-card">
-          <div class="love-icons">🐻🐭</div>
-          <h1 class="title">Debug หัวใจ ยัยสัตวศาสตร์</h1>
-          <p class="subtitle">บันทึกรักบักบั๊กหนุ่มโปรแกรมเมอร์และยัยปีหนึ่งสัตวศาสตร์สุดโก๊ะ</p>
-          <div class="input-group">
-            <label for="loveAnswer">คนที่คุณชอบคือใคร? 💖</label>
-            <input type="text" id="loveAnswer" placeholder="พิมพ์คำตอบที่นี่..." autocomplete="off">
-            <button class="btn btn-primary" id="btnSubmitAnswer">ส่งคำตอบ</button>
-          </div>
-          <button class="btn btn-text" id="btnHint">ขอคำใบ้ 💡</button>
-          <p class="hint-text" id="hintBox"></p>
-          <p class="status-msg" id="gateStatusMsg"></p>
-        </div>
-      </div>
-
-      <!-- Overlay Minigame 2: Jigsaw Puzzle -->
-      <div class="game-overlay puzzle-overlay" id="puzzleOverlay">
-        <div class="puzzle-container">
-          <h2 class="section-title">ประกอบความทรงจำ 🧩</h2>
-          <p class="section-desc">สลับชิ้นภาพเพื่อช่วยพี่หมีดีบั๊กและปลดล็อคเครื่องแท็บเล็ตกัน</p>
-          <div class="puzzle-board" id="puzzleBoard"></div>
-          <div class="puzzle-controls">
-            <button class="btn btn-secondary" id="btnPreviewJigsaw">ดูภาพจริง</button>
-            <button class="btn btn-primary" id="btnSolveJigsaw">ผ่านด่าน 🔓</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Overlay 3: Dev Joke Terminal -->
-      <div class="game-overlay terminal-overlay" id="terminalOverlay">
-        <div class="terminal-card" id="terminalCard">
-          <div class="terminal-header">
-            <span class="t-dot red"></span>
-            <span class="t-dot yellow"></span>
-            <span class="t-dot green"></span>
-            <span class="t-title">heartbeat_monitor.sh</span>
-          </div>
-          <div class="terminal-body">
-            <p class="t-error">⚠️ [ERROR] HEARTBEAT SYSTEM FAILURE: 100%</p>
-            <p class="t-log">> Compiling love_parameters.json...</p>
-            <p class="t-log">> Status: Unable to compile code logically.</p>
-            <p class="t-warn">เมื่อสาย Dev ทำงานผิดพลาด: เมื่อสบตาหนูยาใต้เสาไฟทาง ระบบอัตราเต้นหัวใจรันเกิน 100% ไม่สามารถประมวลผลการทำงานต่อไปได้...</p>
-            <p class="t-success">> มีเพียงความรักเท่านั้นที่ทำงานเป็นปกติ! ❤️</p>
-          </div>
-          <button class="btn btn-primary btn-close-overlay" id="btnCloseTerminal">เปิดระบบหัวใจต่อ ➡️</button>
-        </div>
-      </div>
-
-      <!-- Overlay 4: Confession Input Gate (Yes / No tablet choices) -->
-      <div class="game-overlay confess-overlay" id="confessOverlay">
-        <div class="confess-card">
-          <div class="confess-split">
-            <div class="char-box">
-              <img src="bear_blush.jpg" class="char-img animate-heartbeat" id="confessBearImg" data-transparent="true">
-              <p class="char-label bear">🐻 พี่หมี</p>
-            </div>
-            <div class="char-box">
-              <img src="mouse_blush.jpg" class="char-img animate-heartbeat" id="confessMouseImg" data-transparent="true">
-              <p class="char-label mouse">🐭 น้องหนูยา</p>
-            </div>
-          </div>
-          <div class="tablet-popup">
-            <div class="tablet-header">[ System Message ]</div>
-            <div class="tablet-body">
-              คุณต้องการเปลี่ยนสถานะจาก "คนคุย" เป็น "แฟนของพี่หมี" หรือไม่?
-            </div>
-            <div class="tablet-choices">
-              <button class="choice-btn choice-yes" id="btnConfessYes">YES 💖</button>
-              <button class="choice-btn choice-no" id="btnConfessNo">NO 😢</button>
-            </div>
-          </div>
-          <p class="status-msg" id="confessStatusMsg"></p>
-        </div>
-      </div>
-
-      <!-- Overlay 5: Happy Ending credit -->
-      <div class="game-overlay ending-overlay" id="endingOverlay">
-        <div class="ending-card">
-          <div class="heart-celebration">💖✨🎉</div>
-          <h1 class="ending-title">Happy Ending</h1>
-          <p class="ending-subtitle">พี่หมี 🐻 & 🐭 น้องหนูยา</p>
-          <div class="love-illustration">
-            <img src="jigsaw_puzzle_image.jpg" alt="Love" class="love-img">
-          </div>
-          <p class="ending-congrats">ตกลงเป็นแฟนกันแล้วนะ! โปรเจกต์รักครั้งนี้ Compile ผ่านฉลุยแบบไม่มี Error เลยครับ! ❤️</p>
-          <button class="btn btn-primary" id="btnRestart">เล่นใหม่อีกครั้ง 📖</button>
-        </div>
-      </div>
-
-      <!-- RPG Style Dialogue Box -->
-      <div class="dialogue-box" id="dialogueBox">
-        <div class="dialogue-name" id="dialogueName">ระบบ</div>
-        <div class="dialogue-body">
-          <span class="dialogue-text" id="dialogueText">กำลังเริ่มต้นโหลดเรื่องราว...</span>
-          <span class="dialogue-next" id="dialogueNext">▼</span>
-        </div>
-      </div>
-
-    </div>
-
-    <!-- Footer indicator panel -->
-    <div class="app-footer">
-      <span class="lock-status" id="sceneIndicator">ฉากที่ 1 / 23</span>
-      <div class="progress-bar-container">
-        <div class="progress-fill" id="progressFill"></div>
-      </div>
-    </div>
-
+      <button class="icon-btn" id="btnSettings" aria-label="ตั้งค่า การแจ้งเตือน และสำรองข้อมูล">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
+      </button>
+    </header>
+    <main id="view" tabindex="-1"></main>
   </div>
-  <script src="script.js"></script>
+
+  <nav class="tabbar" id="tabbar" aria-label="เมนูหลัก">
+    <button data-tab="today">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>วันนี้
+    </button>
+    <button data-tab="memories">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="12" cy="12" r="3.4"/><path d="M8 5l1.2-1.8h5.6L16 5"/></svg>ความทรงจำ
+    </button>
+    <button class="fab" id="btnAdd" aria-label="เพิ่มข้อมูลใหม่">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+    <button data-tab="plan">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>วางแผน
+    </button>
+    <button data-tab="gift">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="1.5"/><path d="M3 7h18v3H3zM12 7v13M12 7c-1.5-3-5-3-5 0 0 1.5 5 0 5 0zm0 0c1.5-3 5-3 5 0 0 1.5-5 0-5 0z"/></svg>ถึงเธอ
+    </button>
+    <button data-tab="her">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.600-7.500 10.200-7.500 10.200Z"/></svg>เธอ
+    </button>
+  </nav>
+
+  <div class="overlay" id="modal" hidden></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="avatars.js"></script>
+  <script src="photos.js"></script>
+  <script src="viewer.js"></script>
+  <script src="cloud.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>

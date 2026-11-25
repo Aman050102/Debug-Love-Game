@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avatars · พี่หมี</title>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500&family=Prompt:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{color-scheme:dark}
+  body{margin:0;min-height:100vh;padding:28px 16px 48px;
+    background:radial-gradient(circle at 50% 0,#4a1d52,#1a0724);color:#fff7fb;font-family:Prompt,sans-serif}
+  main{max-width:960px;margin:0 auto;text-align:center}
+  h1{font:500 26px Mitr,sans-serif;margin:0 0 4px}
+  p.sub{margin:0 0 18px;font-weight:300;opacity:.8;font-size:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:20px}
+  .card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:24px;padding:14px 14px 16px}
+  .card .art{aspect-ratio:1/1;width:100%}
+  .card h2{margin:6px 0 0;font:500 16px Mitr,sans-serif}
+  .card span{font-size:12px;opacity:.7;font-weight:300}
+  .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+  button{font:500 14px Prompt,sans-serif;color:#fff7fb;background:rgba(255,255,255,.12);
+    border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:9px 16px;cursor:pointer}
+  button[aria-pressed=true]{background:linear-gradient(135deg,#ff6b9a,#ff3d7f);border-color:transparent}
+</style>
+</head>
+<body>
+<main>
+  <h1>พี่หมี · การ์ตูน 4 สไตล์</h1>
+  <p class="sub">เลือกอารมณ์ด้านล่าง ทุกสไตล์เปลี่ยนตาม</p>
+  <div class="row" id="moods"></div>
+  <div class="grid" id="grid"></div>
+</main>
+<script src="avatars.js"></script>
+<script>
+  const info={chibi:['Chibi น่ารัก','หัวโตตาโต'],sticker:['Sticker','ขอบหนา ขอบขาว'],flat:['Flat มินิมอล','เรียบ ทันสมัย'],bear:['พี่หมีตัวจริง 🐻','หมีใส่แว่น']};
+  const labels={neutral:'เฉยๆ',smile:'ยิ้ม',happy:'ดีใจ',love:'หลงรัก',shy:'เขิน'};
+  const grid=document.getElementById('grid'),box=document.getElementById('moods'),items=[];
+  Avatars.styles.forEach(s=>{const c=document.createElement('div');c.className='card';
+    c.innerHTML='<div class="art"></div><h2></h2><span></span>';
+    c.querySelector('h2').textContent=info[s][0];c.querySelector('span').textContent=info[s][1];
+    grid.appendChild(c);items.push(Avatars.mount(c.querySelector('.art'),s,'smile'))});
+  Avatars.moods.forEach(m=>{const b=document.createElement('button');b.textContent=labels[m];
+    b.setAttribute('aria-pressed',m==='smile');
+    b.onclick=()=>{items.forEach(a=>a.set(m));[...box.children].forEach(x=>x.setAttribute('aria-pressed',x===b))};box.appendChild(b)});
+</script>
+</body>
+</html>

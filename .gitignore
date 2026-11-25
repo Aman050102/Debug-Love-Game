@@ -2,3 +2,12 @@
 .superpowers/
 node_modules/
 .gemini/
+
+node_modules/
+dist/
+.dev.vars
+.vercel/
+.env*.local
+.vercel
+.env*
+.claude/
