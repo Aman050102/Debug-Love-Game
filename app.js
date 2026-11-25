@@ -48,7 +48,19 @@
     laugh: '<circle cx="12" cy="12" r="9"/><path d="M7.800 10.500c.6-1.200 2-1.200 2.600 0M13.600 10.500c.6-1.200 2-1.200 2.600 0"/><path d="M8 14h8c0 2.500-1.800 4-4 4s-4-1.500-4-4z"/>',
     wow: '<circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01" stroke-width="2.600"/><circle cx="12" cy="15.500" r="1.700"/>',
     think: '<circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01" stroke-width="2.600"/><path d="M9.500 15.500h5"/>',
-    sad: '<circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01" stroke-width="2.600"/><path d="M8.500 16.500c1-1.500 2.200-2 3.500-2s2.500.5 3.500 2"/>'
+    sad: '<circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01" stroke-width="2.600"/><path d="M8.500 16.500c1-1.500 2.200-2 3.500-2s2.500.5 3.500 2"/>',
+    shy: '<circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01" stroke-width="2.600"/><path d="M9.500 15.500c1 .6 2 .6 3 0s1.500-.6 2.500 0"/><path d="M6.500 13h2M15.500 13h2"/>',
+    cry: '<circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01" stroke-width="2.600"/><path d="M8.500 16.500c1-1.500 2.200-2 3.500-2s2.500.5 3.500 2"/><path d="M9 12.500v3M15 12.500v3"/>',
+    angry: '<circle cx="12" cy="12" r="9"/><path d="M7.500 8.500l3 1.500M16.500 8.500l-3 1.500"/><path d="M9 11.500h.01M15 11.500h.01" stroke-width="2.600"/><path d="M8.500 16.500c1-1.500 2.200-2 3.500-2s2.500.5 3.500 2"/>',
+    cool: '<circle cx="12" cy="12" r="9"/><path d="M6 9.500h5v2.500H7.500a1.500 1.500 0 0 1-1.500-1.500zM13 9.500h5v1a1.500 1.500 0 0 1-1.500 1.500H13z"/><path d="M11 10.500h2"/><path d="M8.500 15c1 1.500 2.200 2 3.500 2s2.500-.5 3.500-2"/>',
+    sleepy: '<circle cx="12" cy="12" r="9"/><path d="M7.800 10.500h2.600M13.600 10.500h2.600"/><circle cx="12" cy="15.500" r="1.300"/><path d="M17 3.500h3l-3 3h3"/>',
+    kiss: '<circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01" stroke-width="2.600"/><path d="M12 14.500c1.500-1.200 3 .3 0 2.500-3-2.200-1.500-3.700 0-2.500z"/>',
+    wink: '<circle cx="12" cy="12" r="9"/><path d="M8 10.500c.7-1 1.800-1 2.500 0"/><path d="M15 10h.01" stroke-width="2.600"/><path d="M8.500 14.500c1 1.500 2.200 2 3.500 2s2.500-.5 3.500-2"/>',
+    sick: '<circle cx="12" cy="12" r="9"/><path d="M8 10l2 1.500M10 10l-2 1.500M14 10l2 1.500M16 10l-2 1.500"/><path d="M9 16c1-.8 2-.8 3 0s2 .8 3 0"/>',
+    party: '<path d="M4 20l4-11 7 7z"/><path d="M12 5l.5-2M16 8l2-1M17 12l2.500.5M10 4h.01M19 4h.01" stroke-width="2"/>',
+    star: '<path d="M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.800-5.200-2.800-5.200 2.800 1-5.800L3.500 9.700l5.900-.8z"/>',
+    fire: '<path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/>',
+    gift: '<rect x="4" y="9" width="16" height="11" rx="1.500"/><path d="M12 9v11M3 9h18M12 9c-3 0-4-4-1.500-4S12 8 12 9zM12 9c3 0 4-4 1.500-4S12 8 12 9z"/>'
   };
   const NS = 'http://www.w3.org/2000/svg';
   const ic = (name, cls = '') => {
@@ -68,8 +80,18 @@
     ['เขียนข้อความขอบคุณ', 'วางแผนวันครบรอบ', 'ทำสิ่งที่เธออยากทำด้วยกัน']
   ];
   const FACT_KEYS = ['อาหารที่ชอบ', 'สีโปรด', 'ของที่แพ้', 'เพลงโปรด', 'ของขวัญที่อยากได้', 'เรื่องที่กังวล'];
-  const MOODS = [['happy', 'สุขใจ'], ['love', 'หลงรัก'], ['laugh', 'ขำ'], ['wow', 'ทึ่ง'], ['think', 'ครุ่นคิด'], ['sad', 'เศร้า']];
-  const moodKey = (m) => (MOODS.some((x) => x[0] === m) ? m : 'happy');
+  const MOODS = [['happy', 'สุขใจ'], ['love', 'หลงรัก'], ['laugh', 'ขำ'], ['wow', 'ทึ่ง'], ['think', 'ครุ่นคิด'], ['sad', 'เศร้า'],
+    ['shy', 'เขินอาย'], ['wink', 'ขยิบตา'], ['kiss', 'จุ๊บ'], ['cool', 'เท่'], ['sleepy', 'ง่วง'], ['cry', 'ร้องไห้'], ['angry', 'โกรธ'], ['sick', 'ไม่สบาย'],
+    ['party', 'ฉลอง'], ['star', 'ประทับใจ'], ['fire', 'ฟิน'], ['gift', 'ได้ของขวัญ']];
+  const isCustomMood = (m) => typeof m === 'string' && m.startsWith('e:');
+  const customEmoji = (m) => (isCustomMood(m) ? (db.emojis || []).find((e) => e.id === m.slice(2)) : null);
+  const moodKey = (m) => (MOODS.some((x) => x[0] === m) || customEmoji(m) ? m : 'happy');
+  // renders a mood: built-in svg face, or an uploaded custom emoji image
+  const moodNode = (m) => {
+    const e = customEmoji(m);
+    if (e && Photos.get(e.photoId)) return h('img', { class: 'ico emo-img', src: Photos.get(e.photoId), alt: e.name || '' });
+    const box = h('span', { class: 'emo-av' }); Avatars.mount(box, 'sticker', MOODS.some((x) => x[0] === m) ? m : 'happy'); return box;
+  };
   const KINDS = [['birthday', 'วันเกิด', 'cake'], ['anniversary', 'วันครบรอบ', 'heart'], ['special', 'วันสำคัญ', 'flag'], ['appointment', 'นัดหมาย', 'clock']];
   const KIND_ICON = { birthday: 'cake', anniversary: 'heart', special: 'flag', appointment: 'clock', memory: 'photo', plan: 'calendar' };
   const PLAN_TEMPLATES = [
@@ -82,13 +104,13 @@
   const EYEBROWS = { memories: 'Memories', plan: 'Planner', gift: 'For her', her: 'Profile' };
 
   /* ---------- state ---------- */
-  const empty = () => ({ her: null, memories: [], quests: [], dates: [], plans: [], album: [], surprises: [], quiz: [], quizMsg: '', quizTitle: '', answers: [], puzzle: '', share: {}, xp: 0, settings: { notify: false, notified: {} } });
+  const empty = () => ({ her: null, memories: [], quests: [], dates: [], plans: [], album: [], surprises: [], quiz: [], emojis: [], quizMsg: '', quizTitle: '', answers: [], puzzle: '', share: {}, xp: 0, settings: { notify: false, notified: {} } });
   const load = () => {
     try {
       const d = JSON.parse(localStorage.getItem(KEY));
       if (!d || typeof d !== 'object') return empty();
       const m = { ...empty(), ...d }; m.settings = { notify: false, notified: {}, ...(d.settings || {}) };
-      ['memories', 'quests', 'dates', 'plans', 'album', 'surprises', 'quiz', 'answers'].forEach((k) => { if (!Array.isArray(m[k])) m[k] = []; });
+      ['memories', 'quests', 'dates', 'plans', 'album', 'surprises', 'quiz', 'answers', 'emojis'].forEach((k) => { if (!Array.isArray(m[k])) m[k] = []; });
       return m;
     } catch { return empty(); }
   };
@@ -329,7 +351,7 @@
   const ZODIAC = ['เมษ', 'พฤษภ', 'เมถุน', 'กรกฎ', 'สิงห์', 'กันย์', 'ตุลย์', 'พิจิก', 'ธนู', 'มังกร', 'กุมภ์', 'มีน'];
   const MBTI = ['INTJ', 'INTP', 'ENTJ', 'ENTP', 'INFJ', 'INFP', 'ENFJ', 'ENFP', 'ISTJ', 'ISFJ', 'ESTJ', 'ESFJ', 'ISTP', 'ISFP', 'ESTP', 'ESFP'];
   const FACT_CATALOG = [
-    ['อาหารที่ชอบ', ['ข้าว', 'ก๋วยเตี๋ยว', 'อาหารญี่ปุ่น', 'อาหารเกาหลี', 'ปิ้งย่าง / หมูกระทะ', 'ของหวาน', 'สลัด / สุขภาพ', 'ฟาสต์ฟู้ด']],
+    ['อาหารที่ชอบ', ['ข้าว', 'ก๋วยเตี๋ยว', 'อาหารญี่ปุ่น', 'อาหารเกาหลี', 'ปิ้งย่าง / เนื้อกะทะ', 'ของหวาน', 'สลัด / สุขภาพ', 'ฟาสต์ฟู้ด']],
     ['เครื่องดื่มที่ชอบ', ['ชาไทย', 'ชานมไข่มุก', 'กาแฟ', 'โกโก้', 'ชาเขียว', 'น้ำผลไม้', 'น้ำเปล่า']],
     ['ระดับความหวาน', ['0%', '25%', '50%', '75%', '100%']],
     ['สีโปรด', ['ชมพู', 'แดง', 'ส้ม', 'เหลือง', 'เขียว', 'ฟ้า', 'น้ำเงิน', 'ม่วง', 'ขาว', 'ดำ']],
@@ -434,6 +456,21 @@
     draw(); return box;
   }
 
+  // square PNG, keeps transparency (Photos.fromFile makes JPEG)
+  function emojiFromFile(file, size = 128) {
+    return new Promise((res, rej) => {
+      const url = URL.createObjectURL(file), img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas'), s = Math.min(size / img.width, size / img.height);
+        c.width = c.height = size;
+        const w = img.width * s, hh = img.height * s;
+        c.getContext('2d').drawImage(img, (size - w) / 2, (size - hh) / 2, w, hh); URL.revokeObjectURL(url); res(c.toDataURL('image/png'));
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('bad image')); };
+      img.src = url;
+    });
+  }
+
   function memoryForm(m, pre) {
     const isNew = !m; m = m || { id: uid(), date: todayStr(), stars: 3, mood: 'happy', tags: [], photos: [], ...(pre || {}) };
     const ids = [...(m.photos || [])], orig = [...ids]; let mood = moodKey(m.mood);
@@ -442,7 +479,33 @@
     const note = h('textarea', { placeholder: 'เล่าสั้นๆ ว่าเกิดอะไรขึ้นและรู้สึกอย่างไร', maxlength: 800 }, m.note || '');
     const tags = h('input', { value: (m.tags || []).join(', '), placeholder: 'คั่นด้วยจุลภาค เช่น เดต, กาแฟ' });
     const stars = rating(m.stars, 'star');
-    const moodBox = h('div', { class: 'rate mood', role: 'radiogroup' }, MOODS.map(([k, label]) => h('button', { type: 'button', role: 'radio', title: label, 'aria-label': label, class: k === mood ? 'on' : '', onclick: (ev) => { mood = k; [...moodBox.children].forEach((b) => b.classList.toggle('on', b === ev.currentTarget)); } }, ic(k))));
+    const moodBox = h('div', { class: 'rate mood', role: 'radiogroup' });
+    const drawMoods = () => {
+      moodBox.replaceChildren();
+      const pick = (k, label, node, extra) => h('span', { class: 'mood-cell' }, h('button', { type: 'button', role: 'radio', title: label, 'aria-label': label, class: k === mood ? 'on' : '', onclick: () => { mood = k; drawMoods(); } }, node),
+        extra || null);
+      MOODS.forEach(([k, label]) => moodBox.append(pick(k, label, moodNode(k))));
+      (db.emojis || []).forEach((e) => moodBox.append(pick('e:' + e.id, e.name || 'อิโมจิของฉัน', moodNode('e:' + e.id),
+        h('button', { type: 'button', class: 'emo-x', 'aria-label': 'ลบอิโมจินี้', onclick: async () => {
+          if (!confirm('ลบอิโมจินี้? ความทรงจำที่ใช้อยู่จะกลับเป็นหน้าสุขใจ')) return;
+          const prev = db.emojis; db.emojis = prev.filter((x) => x.id !== e.id);
+          db.memories.forEach((x) => { if (x.mood === 'e:' + e.id) x.mood = 'happy'; });
+          if (mood === 'e:' + e.id) mood = 'happy';
+          if (save()) { Photos.remove(e.photoId); } else db.emojis = prev;
+          drawMoods();
+        } }, '×'))));
+      const input = h('input', { type: 'file', accept: 'image/*', onchange: async () => {
+        const f = input.files[0]; if (!f) return;
+        try {
+          const id = await Photos.add(await emojiFromFile(f)), name = (prompt('ตั้งชื่ออิโมจินี้ (ไม่ใส่ก็ได้)') || '').trim().slice(0, 20);
+          const ne = { id: uid(), photoId: id, name };
+          db.emojis = [...(db.emojis || []), ne]; if (!save()) { db.emojis.pop(); Photos.remove(id); return; }
+          mood = 'e:' + ne.id; drawMoods();
+        } catch { toast('ไม่สามารถเปิดรูปนี้ได้'); }
+      } });
+      moodBox.append(h('label', { class: 'mood-add', title: 'อัปโหลดอิโมจิของคุณเอง' }, ic('plus'), input));
+    };
+    drawMoods();
     const picker = photoPicker(ids);
     const actions = h('div', { class: 'actions' });
     if (!isNew) actions.append(h('button', { type: 'button', class: 'btn danger', onclick: () => { if (confirm('ลบความทรงจำนี้พร้อมรูปภาพ?')) { (m.photos || []).forEach((id) => Photos.remove(id)); db.memories = db.memories.filter((x) => x.id !== m.id); save(); closeModal(); render(); } } }, 'ลบ'));
@@ -613,7 +676,7 @@
 
   function thumbOf(m) {
     const src = Photos.get((m.photos || [])[0]);
-    return src ? h('div', { class: 'thumb-wrap' }, h('img', { class: 'thumb', src, alt: '' }), m.photos.length > 1 ? h('span', { class: 'thumb-n' }, m.photos.length) : null) : h('div', { class: 'thumb' }, ic(moodKey(m.mood)));
+    return src ? h('div', { class: 'thumb-wrap' }, h('img', { class: 'thumb', src, alt: '' }), m.photos.length > 1 ? h('span', { class: 'thumb-n' }, m.photos.length) : null) : h('div', { class: 'thumb' }, moodNode(moodKey(m.mood)));
   }
 
   function memoryItem(m) {
@@ -792,7 +855,7 @@
   }
 
   /* ---------- photo housekeeping & backup ---------- */
-  const usedPhotoIds = () => new Set([...db.memories.flatMap((m) => m.photos || []), ...db.album.map((a) => a.photoId), ...db.surprises.map((x) => x.photoId), db.puzzle].filter(Boolean));
+  const usedPhotoIds = () => new Set([...db.memories.flatMap((m) => m.photos || []), ...db.album.map((a) => a.photoId), ...db.surprises.map((x) => x.photoId), ...db.emojis.map((e) => e.photoId), db.puzzle].filter(Boolean));
   const allPhotoIds = () => [...new Set([...db.memories.flatMap((m) => m.photos || []), ...db.album.map((a) => a.photoId)])].filter((id) => Photos.get(id));
 
   async function migratePhotos() {
