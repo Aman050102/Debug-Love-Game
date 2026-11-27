@@ -531,3 +531,26 @@ details summary { cursor: pointer; padding: 8px 0; }
 .pe-th .av-box, .gp-av .av-box { border-radius: inherit; overflow: hidden; }
 .pe-act { flex-wrap: nowrap; gap: 8px; }
 .pe-act .btn { flex: 1 1 0; min-width: 0; white-space: nowrap; padding: 12px 8px; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+
+/* place picker */
+.place-row { display: flex; gap: 8px; align-items: center; }
+.place-row input { flex: 1; min-width: 0; }
+.pin-btn { flex: none; width: 46px; height: 46px; border-radius: 12px; color: var(--accent); }
+.geo-txt { display: flex; align-items: center; gap: 4px; margin-top: 6px; flex-wrap: wrap; }
+.geo-txt .ico { width: 1.1em; height: 1.1em; color: var(--accent); }
+.link-btn { border: 0; background: none; color: var(--accent); text-decoration: underline; padding: 0 2px; font: inherit; }
+.mp { position: fixed; inset: 0; z-index: 60; background: var(--bg); display: flex; flex-direction: column; gap: 10px; padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom)); overflow-y: auto; }
+.mp-bar { display: flex; align-items: center; justify-content: space-between; font: 600 18px var(--serif); }
+.mp-search { display: flex; gap: 8px; }
+.mp-search input { flex: 1; min-width: 0; }
+.mp-res { display: flex; flex-direction: column; gap: 6px; }
+.mp-item { text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.mp-item b { font-weight: 500; font-size: 14px; }
+.mp-item small { color: var(--muted); font-size: 12px; font-weight: 300; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mp-map { flex: 1 1 280px; min-height: 280px; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); z-index: 0; }
+.mp-status { margin: 0; min-height: 1.4em; font-size: 13px; }
+.mp-foot { display: flex; flex-direction: column; gap: 10px; }
+.mp-foot .actions { display: flex; gap: 8px; }
+.mp-foot .actions .btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.mp-pin { background: none; border: 0; }
+@media (min-width: 900px) { .mp { padding: 24px max(24px, calc((100vw - 760px) / 2)); } }

@@ -304,7 +304,7 @@
   /* calendar export (.ics) — most reliable phone reminders */
   const icsEsc = (s) => String(s || '').replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
   const icsDate = (s) => s.replace(/-/g, '');
-  function icsEvent({ id, title, date, time, repeat, remind, note, place }) {
+  function icsEvent({ id, title, date, time, repeat, remind, note, place, lat, lng }) {
     const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
     const L = ['BEGIN:VEVENT', `UID:${id}@heartlog`, `DTSTAMP:${stamp}`];
     if (time) {
@@ -312,7 +312,7 @@
       L.push(`DTSTART:${icsDate(date)}T${hh}${mm}00`, `DTEND:${ymd(end).replace(/-/g, '')}T${pad(end.getHours())}${pad(end.getMinutes())}00`);
     } else { const nx = new Date(parseD(date).getTime() + 864e5); L.push(`DTSTART;VALUE=DATE:${icsDate(date)}`, `DTEND;VALUE=DATE:${ymd(nx).replace(/-/g, '')}`); }
     L.push(`SUMMARY:${icsEsc(title)}`);
-    if (note) L.push(`DESCRIPTION:${icsEsc(note)}`); if (place) L.push(`LOCATION:${icsEsc(place)}`);
+    if (note) L.push(`DESCRIPTION:${icsEsc(note)}`); if (place) L.push(`LOCATION:${icsEsc(place)}`); if (lat != null && lng != null) L.push(`GEO:${lat};${lng}`);
     if (repeat === 'yearly') L.push('RRULE:FREQ=YEARLY');
     if (remind > 0) L.push('BEGIN:VALARM', `TRIGGER:-P${remind}D`, 'ACTION:DISPLAY', `DESCRIPTION:${icsEsc(title)}`, 'END:VALARM');
     L.push('END:VEVENT'); return L;
@@ -326,7 +326,7 @@
     const it = [];
     if (db.her && db.her.birthday) it.push({ id: 'bday', title: `วันเกิด${herName()}`, date: db.her.birthday, repeat: 'yearly', remind: 7 });
     db.dates.forEach((d) => it.push({ id: 'd' + d.id, title: d.title, date: d.date, repeat: d.repeat, remind: +d.remind || 0, note: d.note }));
-    db.plans.filter((p) => p.status !== 'done' && p.date).forEach((p) => it.push({ id: 'p' + p.id, title: 'เดต: ' + p.title, date: p.date, time: p.time, remind: 1, note: p.note, place: p.place }));
+    db.plans.filter((p) => p.status !== 'done' && p.date).forEach((p) => it.push({ id: 'p' + p.id, title: 'เดต: ' + p.title, date: p.date, time: p.time, remind: 1, note: p.note, place: p.place, lat: p.lat, lng: p.lng }));
     return it;
   };
 
@@ -543,12 +543,80 @@
     } }, field('ชื่อ *', title), h('div', { class: 'two' }, field('ประเภท', kind), field('การเกิดซ้ำ', repeat)), field('วันที่ *', date), field('เตือนล่วงหน้า', remind), field('บันทึก', note), actions));
   }
 
+  /* ---------- place picker: drop a pin on a map (Leaflet + OpenStreetMap) and fetch its name ----------
+     Nothing is requested until you open the picker; coordinates go to OpenStreetMap's Nominatim only when you pin or search. */
+  let leafletP = null;
+  const loadLeaflet = () => (window.L ? Promise.resolve(window.L) : (leafletP ||= new Promise((ok, no) => {
+    document.head.append(h('link', { rel: 'stylesheet', href: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css' }));
+    const sc = h('script', { src: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js' });
+    sc.onload = () => ok(window.L); sc.onerror = () => { leafletP = null; no(new Error('โหลดแผนที่ไม่สำเร็จ ตรวจสอบอินเทอร์เน็ต')); }; document.head.append(sc);
+  })));
+  const NOM = 'https://nominatim.openstreetmap.org';
+  const shortName = (j) => { const a = j.address || {}; return j.name || a.amenity || a.shop || a.tourism || a.building || a.road || String(j.display_name || '').split(',')[0].trim(); };
+  const mapsLink = (lat, lng) => `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+  function mapPicker(init, onPick) {
+    const ov = h('div', { class: 'mp', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'ปักหมุดสถานที่' });
+    const status = h('p', { class: 'muted mp-status', 'aria-live': 'polite' }, 'แตะบนแผนที่หรือลากหมุด แล้วระบบจะหาชื่อสถานที่ให้');
+    const q = h('input', { type: 'search', placeholder: 'ค้นหาชื่อสถานที่', 'aria-label': 'ค้นหาสถานที่', maxlength: 100 });
+    const results = h('div', { class: 'mp-res' }), mapEl = h('div', { class: 'mp-map' });
+    const name = h('input', { placeholder: 'ชื่อสถานที่ (แก้ได้)', maxlength: 100, value: init.name || '', 'aria-label': 'ชื่อสถานที่' });
+    let pos = init.lat != null ? { lat: init.lat, lng: init.lng } : null, map = null, marker = null, ctl = null;
+    const close = () => { document.removeEventListener('keydown', esc); if (ctl) ctl.abort(); if (map) map.remove(); ov.remove(); };
+    const esc = (e) => { if (e.key === 'Escape') close(); };
+    document.addEventListener('keydown', esc);
+    const lookup = async () => {
+      if (ctl) ctl.abort(); ctl = new AbortController(); status.textContent = 'กำลังหาชื่อสถานที่…';
+      try {
+        const r = await fetch(`${NOM}/reverse?format=jsonv2&zoom=18&accept-language=th&lat=${pos.lat}&lon=${pos.lng}`, { signal: ctl.signal });
+        if (!r.ok) throw new Error(r.status); const j = await r.json(); if (j.error) throw new Error(j.error);
+        name.value = shortName(j).slice(0, 100); status.textContent = j.display_name ? String(j.display_name).slice(0, 140) : 'ได้ชื่อแล้ว แก้ได้';
+      } catch (e) { if (e.name !== 'AbortError') status.textContent = 'หาชื่อไม่ได้ พิมพ์ชื่อเองได้'; }
+    };
+    const setPos = (lat, lng, o = {}) => {
+      pos = { lat: +lat.toFixed(6), lng: +lng.toFixed(6) };
+      if (!marker) { marker = window.L.marker([lat, lng], { draggable: true, icon: window.L.divIcon({ className: 'mp-pin', html: '<svg viewBox="0 0 34 42" width="34" height="42"><path d="M17 40C17 40 3 26 3 16a14 14 0 0 1 28 0c0 10-14 24-14 24z" fill="#c4476a" stroke="#fff" stroke-width="2.5"/><circle cx="17" cy="16" r="5.5" fill="#fff"/></svg>', iconSize: [34, 42], iconAnchor: [17, 40] }) }).addTo(map); marker.on('dragend', () => { const c = marker.getLatLng(); setPos(c.lat, c.lng); }); }
+      else marker.setLatLng([lat, lng]);
+      if (o.pan) map.setView([lat, lng], Math.max(map.getZoom(), 16));
+      if (o.label != null) { name.value = o.label; status.textContent = o.sub || ''; } else lookup();
+      use.disabled = false;
+    };
+    const search = async () => {
+      const t = q.value.trim(); if (!t) return; status.textContent = 'กำลังค้นหา…'; results.replaceChildren();
+      try {
+        const r = await fetch(`${NOM}/search?format=jsonv2&limit=5&accept-language=th&q=${encodeURIComponent(t)}`); if (!r.ok) throw new Error(r.status); const list = await r.json();
+        status.textContent = list.length ? 'เลือกผลลัพธ์ที่ต้องการ' : 'ไม่พบสถานที่นี้';
+        results.replaceChildren(...list.map((j) => h('button', { type: 'button', class: 'mp-item', onclick: () => { results.replaceChildren(); setPos(+j.lat, +j.lon, { pan: true, label: shortName(j).slice(0, 100), sub: String(j.display_name || '').slice(0, 140) }); } }, h('b', null, shortName(j)), h('small', null, String(j.display_name || '')))));
+      } catch { status.textContent = 'ค้นหาไม่สำเร็จ ตรวจสอบอินเทอร์เน็ต'; }
+    };
+    const here = () => {
+      if (!navigator.geolocation) { status.textContent = 'อุปกรณ์นี้ไม่รองรับการหาตำแหน่ง'; return; } status.textContent = 'กำลังหาตำแหน่งปัจจุบัน…';
+      navigator.geolocation.getCurrentPosition((g) => setPos(g.coords.latitude, g.coords.longitude, { pan: true }), (e) => { status.textContent = e.code === 1 ? 'ยังไม่ได้อนุญาตให้ใช้ตำแหน่ง เปิดสิทธิ์ในเบราว์เซอร์ หรือแตะแผนที่เอง' : 'หาตำแหน่งไม่ได้ ลองแตะบนแผนที่แทน'; }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 });
+    };
+    const use = h('button', { type: 'button', class: 'btn primary', disabled: !pos, onclick: () => { if (!pos) return; onPick({ place: name.value.trim() || `${pos.lat.toFixed(5)}, ${pos.lng.toFixed(5)}`, lat: pos.lat, lng: pos.lng }); close(); } }, ic('check'), 'ใช้ที่นี่');
+    ov.append(h('div', { class: 'mp-bar' }, h('b', null, 'ปักหมุดสถานที่'), btnIcon('x', 'ปิด', close, 'icon-btn small')),
+      h('form', { class: 'mp-search', onsubmit: (e) => { e.preventDefault(); search(); } }, q, h('button', { class: 'btn', type: 'submit' }, 'ค้นหา')), results, mapEl, status,
+      h('div', { class: 'mp-foot' }, name, h('div', { class: 'actions' }, h('button', { type: 'button', class: 'btn', onclick: here }, ic('target'), 'ตำแหน่งปัจจุบัน'), use)));
+    document.body.append(ov);
+    loadLeaflet().then((L) => {
+      map = L.map(mapEl, { zoomControl: true }).setView(pos ? [pos.lat, pos.lng] : [13.7563, 100.5018], pos ? 16 : 12);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
+      map.on('click', (e) => setPos(e.latlng.lat, e.latlng.lng));
+      if (pos) setPos(pos.lat, pos.lng, { label: init.name || '' });
+      setTimeout(() => map.invalidateSize(), 150);
+    }).catch((e) => { status.textContent = e.message; });
+  }
+
   function planForm(p, pre) {
     if (!db.her) return herForm();
     const isNew = !p; p = p || { id: uid(), status: 'planned', items: [], ...(pre || {}) };
     const title = h('input', { value: p.title || '', required: true, maxlength: 80, placeholder: 'ชื่อแผน เช่น ดินเนอร์ริมแม่น้ำ' });
     const date = dateField(p.date, { back: 1, fwd: 5 }), time = timeField(p.time);
     const place = h('input', { value: p.place || '', maxlength: 100, placeholder: 'สถานที่' });
+    let geo = p.lat != null ? { lat: p.lat, lng: p.lng } : null;
+    const geoTxt = h('small', { class: 'muted geo-txt', 'aria-live': 'polite' });
+    const drawGeo = () => { geoTxt.replaceChildren(...(geo ? [ic('pin'), `ปักหมุดแล้ว ${geo.lat.toFixed(4)}, ${geo.lng.toFixed(4)} `, h('button', { type: 'button', class: 'link-btn', onclick: () => { geo = null; drawGeo(); } }, 'ล้างหมุด')] : [])); };
+    drawGeo();
+    const pinBtn = h('button', { type: 'button', class: 'icon-btn pin-btn', 'aria-label': 'ปักหมุดบนแผนที่', title: 'ปักหมุดบนแผนที่', onclick: () => mapPicker({ name: place.value.trim(), ...(geo || {}) }, (r) => { place.value = r.place; geo = { lat: r.lat, lng: r.lng }; drawGeo(); }) }, ic('pin'));
     const budget = h('input', { type: 'number', min: '0', inputmode: 'numeric', value: p.budget || '', placeholder: 'งบประมาณ (บาท)' });
     const note = h('textarea', { placeholder: 'รายละเอียด สิ่งที่อยากให้เกิดขึ้นในวันนั้น', maxlength: 600 }, p.note || '');
     const ck = checklistEditor(p.items);
@@ -558,10 +626,10 @@
     actions.append(h('button', { class: 'btn primary', type: 'submit' }, 'บันทึก'));
     openModal(isNew ? 'สร้างแผนเดต' : 'แก้ไขแผนเดต', h('form', { onsubmit: (e) => {
       e.preventDefault(); if (!title.value.trim()) return;
-      const next = { ...p, title: title.value.trim(), date: date.value, time: time.value, place: place.value.trim(), budget: +budget.value || 0, note: note.value.trim(), items: ck.get() };
+      const next = { ...p, title: title.value.trim(), date: date.value, time: time.value, place: place.value.trim(), lat: geo ? geo.lat : null, lng: geo ? geo.lng : null, budget: +budget.value || 0, note: note.value.trim(), items: ck.get() };
       db.plans = isNew ? [next, ...db.plans] : db.plans.map((x) => (x.id === p.id ? next : x)); save(); closeModal(); ui.tab = 'plan'; ui.seg = 'plans'; render(); toast('บันทึกแผนแล้ว');
     } }, isNew ? field('เริ่มจากแม่แบบ', tpl) : null, field('ชื่อแผน *', title), field('วันที่', date), field('เวลา', time),
-      h('div', { class: 'two' }, field('สถานที่', place), field('งบประมาณ', budget)), field('รายละเอียด', note), field('รายการที่ต้องเตรียม', ck.el), actions));
+      field('สถานที่', h('div', { class: 'place-row' }, place, pinBtn), geoTxt), h('div', { class: 'two' }, field('งบประมาณ', budget)), field('รายละเอียด', note), field('รายการที่ต้องเตรียม', ck.el), actions));
   }
 
   function planDetail(p) {
@@ -579,7 +647,8 @@
       h('div', { class: 'section-title tight' }, 'รายการเตรียมตัว', h('small', null, `${done}/${total}`)), list,
       h('div', { class: 'actions' },
         h('button', { class: 'btn', onclick: () => { closeModal(); planForm(p); } }, ic('edit'), 'แก้ไข'),
-        p.date ? h('button', { class: 'btn', onclick: () => downloadIcs([{ id: 'p' + p.id, title: 'เดต: ' + p.title, date: p.date, time: p.time, remind: 1, note: p.note, place: p.place }], 'heartlog-date.ics') }, ic('calendar'), 'เพิ่มลงปฏิทิน') : null,
+        p.lat != null ? h('a', { class: 'btn', href: mapsLink(p.lat, p.lng), target: '_blank', rel: 'noopener noreferrer' }, ic('pin'), 'เปิดแผนที่') : null,
+        p.date ? h('button', { class: 'btn', onclick: () => downloadIcs([{ id: 'p' + p.id, title: 'เดต: ' + p.title, date: p.date, time: p.time, remind: 1, note: p.note, place: p.place, lat: p.lat, lng: p.lng }], 'heartlog-date.ics') }, ic('calendar'), 'เพิ่มลงปฏิทิน') : null,
         p.status === 'done'
           ? h('button', { class: 'btn', onclick: () => { p.status = 'planned'; save(); closeModal(); render(); } }, 'ย้อนกลับเป็นแผน')
           : h('button', { class: 'btn primary', onclick: () => { p.status = 'done'; save(); closeModal(); render(); if (confirm('บันทึกเดตครั้งนี้เป็นความทรงจำเลยไหม?')) memoryForm(null, { title: p.title, date: p.date || todayStr(), note: p.note || '', tags: ['เดต'] }); } }, ic('check'), 'เสร็จสิ้น')));
