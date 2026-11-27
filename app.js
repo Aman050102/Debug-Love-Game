@@ -6,6 +6,8 @@
 
   /* ---------- icon set (24px grid, 1.7 stroke) ---------- */
   const ICONS = {
+    shuffle: '<path d="M3 7h3.500c3 0 4 2 5.500 5s2.500 5 5.500 5H21M3 17h3.500c1.500 0 2.500-.5 3.500-1.800M21 7h-3.500c-1.500 0-2.500.5-3.500 1.800M18.500 4.500L21 7l-2.500 2.500M18.500 14.500L21 17l-2.500 2.500"/>',
+    user: '<circle cx="12" cy="8.500" r="3.800"/><path d="M4.500 20c.8-4 3.600-6 7.500-6s6.700 2 7.500 6"/>',
     home: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/>',
     photo: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="12" cy="12" r="3.4"/><path d="M8 5l1.2-1.8h5.6L16 5"/>',
     calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
@@ -90,7 +92,8 @@
   const moodNode = (m) => {
     const e = customEmoji(m);
     if (e && Photos.get(e.photoId)) return h('img', { class: 'ico emo-img', src: Photos.get(e.photoId), alt: e.name || '' });
-    const box = h('span', { class: 'emo-av' }); Avatars.mount(box, 'sticker', MOODS.some((x) => x[0] === m) ? m : 'happy'); return box;
+    const box = h('span', { class: 'emo-av' }), mk = MOODS.some((x) => x[0] === m) ? m : 'happy';
+    if (db.profile) box.innerHTML = Profile.svg(db.profile, mk, { sticker: true, crop: '30 30 240 240' }); else Avatars.mount(box, 'sticker', mk); return box;
   };
   const KINDS = [['birthday', 'วันเกิด', 'cake'], ['anniversary', 'วันครบรอบ', 'heart'], ['special', 'วันสำคัญ', 'flag'], ['appointment', 'นัดหมาย', 'clock']];
   const KIND_ICON = { birthday: 'cake', anniversary: 'heart', special: 'flag', appointment: 'clock', memory: 'photo', plan: 'calendar' };
@@ -104,7 +107,7 @@
   const EYEBROWS = { memories: 'Memories', plan: 'Planner', gift: 'For her', her: 'Profile' };
 
   /* ---------- state ---------- */
-  const empty = () => ({ her: null, memories: [], quests: [], dates: [], plans: [], album: [], surprises: [], quiz: [], emojis: [], quizMsg: '', quizTitle: '', answers: [], puzzle: '', share: {}, xp: 0, settings: { notify: false, notified: {} } });
+  const empty = () => ({ profile: null, her: null, memories: [], quests: [], dates: [], plans: [], album: [], surprises: [], quiz: [], emojis: [], quizMsg: '', quizTitle: '', answers: [], puzzle: '', share: {}, xp: 0, settings: { notify: false, notified: {} } });
   const load = () => {
     try {
       const d = JSON.parse(localStorage.getItem(KEY));
@@ -606,6 +609,42 @@
       pick('heart', 'จดข้อมูลเกี่ยวกับเธอ', 'ของที่ชอบ ของที่แพ้ และเรื่องที่ควรจำ', factForm)));
   }
 
+  /* ---------- profile: first-time gender pick + line-art avatar editor with random + sticker pack ---------- */
+  const GENDERS = [['f', 'ผู้หญิง'], ['m', 'ผู้ชาย'], ['x', 'ไม่ระบุ']];
+  function genderPicker() {
+    const cards = GENDERS.map(([g, t]) => {
+      const cfg = Profile.random(g); const box = h('span', { class: 'gp-av' }); box.innerHTML = Profile.svg(cfg, 'smile', { bg: true });
+      return h('button', { type: 'button', class: 'style-card gp', onclick: () => { db.profile = cfg; save(); profileEditor({ first: true }); } }, box, h('b', null, t));
+    });
+    openModal('เริ่มต้นสร้างโปรไฟล์', h('p', { class: 'muted' }, 'เลือกก่อนว่าตัวคุณเป็นแบบไหน จะได้ชุดผมและเสื้อผ้าที่เหมาะ แล้วแต่งต่อหรือกดสุ่มได้เลย ปรับเปลี่ยนได้ทุกเมื่อ'), h('div', { class: 'gp-grid' }, cards),
+      h('div', { class: 'actions' }, h('button', { class: 'btn', onclick: () => { closeModal(); render(); } }, 'ไว้ก่อน')));
+  }
+  function profileEditor(opts = {}) {
+    let cfg = Profile.sane(db.profile || Profile.random('x')), tab = 'hair', mood = 'smile';
+    const preview = h('div', { class: 'pe-preview', title: 'แตะเพื่อเปลี่ยนสีหน้า', onclick: () => { const L = ['smile', 'happy', 'love', 'wink', 'shy', 'laugh', 'cool']; mood = L[(L.indexOf(mood) + 1) % L.length]; drawPreview(); } });
+    const drawPreview = () => { preview.innerHTML = Profile.svg(cfg, mood, { bg: true }); };
+    const panel = h('div', { class: 'pe-panel' }), tabs = h('div', { class: 'seg pe-tabs' });
+    const TABS = [['hair', 'ผม'], ['body', 'ตัว'], ['items', 'แต่งตัว'], ['color', 'สี'], ['sticker', 'สติ๊กเกอร์']];
+    const thumb = (c, crop) => { const s = h('span', { class: 'pe-th' }); s.innerHTML = Profile.svg(c, 'smile', { bg: true, crop }); return s; };
+    const optGrid = (part, crop, label) => h('div', { class: 'pe-grid' }, Profile.listFor(part, cfg.g).map((id) => h('button', { type: 'button', class: 'pe-opt', 'aria-pressed': cfg[part] === id, 'aria-label': label[id], onclick: () => { cfg = { ...cfg, [part]: id }; drawPreview(); paint(); } }, thumb({ ...cfg, [part]: id }, crop), h('small', null, label[id]))));
+    const colorRow = (key, title) => h('div', { class: 'pe-colors' }, h('span', { class: 'muted' }, title), h('div', { class: 'pe-dots' }, Profile.PAL[key].map((col) => h('button', { type: 'button', class: 'pe-dot', style: `background:${col}`, 'aria-label': col, 'aria-pressed': cfg.c[key].toLowerCase() === col, onclick: () => { cfg = { ...cfg, c: { ...cfg.c, [key]: col } }; drawPreview(); paint(); } }))));
+    function paint() {
+      tabs.replaceChildren(...TABS.map(([k, t]) => h('button', { type: 'button', 'aria-pressed': tab === k, onclick: () => { tab = k; paint(); } }, t)));
+      if (tab === 'hair') panel.replaceChildren(optGrid('hair', '40 40 220 200', Profile.NAMES.hair));
+      else if (tab === 'body') panel.replaceChildren(optGrid('body', '20 120 260 180', Profile.NAMES.body));
+      else if (tab === 'items') panel.replaceChildren(h('div', { class: 'muted pe-sub' }, 'แว่นตา'), optGrid('glasses', '70 90 160 110', Profile.NAMES.glasses), h('div', { class: 'muted pe-sub' }, 'ของแต่งหัว'), optGrid('acc', '60 30 180 150', Profile.NAMES.acc));
+      else if (tab === 'color') panel.replaceChildren(colorRow('hair', 'สีผม'), colorRow('skin', 'สีผิว'), colorRow('clothes', 'สีเสื้อผ้า'), colorRow('bg', 'สีพื้นหลัง'), colorRow('line', 'สีเส้น'));
+      else panel.replaceChildren(h('p', { class: 'muted' }, 'ชุดอิโมจิและสติ๊กเกอร์จากโปรไฟล์ของคุณ ใช้เป็นอารมณ์ในความทรงจำได้เลย'), h('div', { class: 'pe-stk' }, MOODS.map(([k, t]) => { const b = h('div', { class: 'pe-s' }); b.innerHTML = Profile.svg(cfg, k, { sticker: true, crop: '30 30 240 240' }); return h('div', { class: 'pe-sw' }, b, h('small', null, t)); })));
+    }
+    const gSeg = h('div', { class: 'seg' });
+    const redo = () => { gSeg.replaceChildren(...GENDERS.map(([g, t]) => h('button', { type: 'button', 'aria-pressed': cfg.g === g, onclick: () => { cfg = Profile.sane({ ...Profile.random(g), c: cfg.c }); drawPreview(); redo(); paint(); } }, t))); };
+    drawPreview(); paint(); redo();
+    openModal(opts.first ? 'แต่งโปรไฟล์ของคุณ' : 'โปรไฟล์ของฉัน', preview, h('div', { class: 'actions pe-act' },
+      h('button', { type: 'button', class: 'btn', onclick: () => { cfg = Profile.random(cfg.g); cfg = { ...cfg, c: { ...cfg.c, ...Profile.random(cfg.g).c } }; drawPreview(); paint(); } }, ic('shuffle'), 'สุ่มให้เลย'),
+      h('button', { type: 'button', class: 'btn primary', onclick: () => { db.profile = cfg; if (save()) { closeModal(); render(); toast('บันทึกโปรไฟล์แล้ว'); } } }, ic('check'), 'บันทึก')),
+      gSeg, tabs, panel);
+  }
+
   /* "Sign in with Google": our own button, Google's popup (token client). The access token goes only to our /api/auth/google */
   const G_LOGO = '<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>';
   function googleButton(el, clientId, onToken) {
@@ -653,15 +692,16 @@
   function cloudSection() {
     const c = Cloud.config(), box = h('div');
     const url = h('input', { value: c.url, placeholder: 'เว้นว่างถ้าเปิดแอปจากเว็บที่ deploy แล้ว หรือ https://xxx.vercel.app', autocomplete: 'off', inputmode: 'url' });
+    const showUrl = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || !!c.url; /* on the deployed site the API is on the same origin */
     const token = h('input', { type: 'password', placeholder: 'รหัสผ่านเข้าใช้ (APP_TOKEN)', autocomplete: 'current-password' });
     const status = h('p', { class: 'muted', 'aria-live': 'polite' }, Cloud.ready() ? 'เชื่อมต่อฐานข้อมูลแล้ว' : 'ยังไม่ได้เชื่อมต่อ');
     const run = async (label, fn) => { status.textContent = label + '…'; try { await fn(); } catch (e) { status.textContent = e.message; toast(e.message); } };
     const gBox = h('div', { class: 'gbtn' });
-    if (!Cloud.ready()) Cloud.authConfig().then((cid) => { if (cid) googleButton(gBox, cid, (cred) => run('กำลังเข้าสู่ระบบ', async () => { await Cloud.loginGoogle(url.value, cred); closeModal(); settings(); toast('เข้าสู่ระบบแล้ว'); })); });
+    if (!Cloud.ready()) Cloud.authConfig().then((cid) => { if (cid) googleButton(gBox, cid, (cred) => run('กำลังเข้าสู่ระบบ', async () => { await Cloud.loginGoogle(url.value, cred); closeModal(); toast('เข้าสู่ระบบแล้ว'); if (!db.profile) genderPicker(); else settings(); })); });
     box.append(h('div', { class: 'section-title tight' }, 'ฐานข้อมูลคลาวด์ (Postgres)'),
       h('p', { class: 'muted' }, 'สำรองข้อมูลและรูปขึ้นฐานข้อมูล SQL ของคุณเอง ใช้ได้หลายเครื่อง และสร้างลิงก์ให้เธอเปิดดูได้ ไม่มีอะไรถูกส่งออกจนกว่าคุณจะเข้าสู่ระบบ ข้อมูลของแต่ละบัญชีแยกกัน'),
       Cloud.ready() ? (c.user ? h('p', { class: 'muted' }, 'เข้าสู่ระบบเป็น ' + (c.user.name ? c.user.name + ' · ' : '') + c.user.email) : null)
-        : h('div', null, field('ที่อยู่เว็บ (ถ้ามี)', url), gBox,
+        : h('div', null, showUrl ? field('ที่อยู่เว็บของเซิร์ฟเวอร์', url) : null, gBox,
           h('details', { class: 'muted' }, h('summary', null, 'ใช้รหัสผ่านแทน'), field('รหัสผ่านเข้าใช้', token))), status,
       Cloud.ready() ? h('div', { class: 'actions' },
         h('button', { class: 'btn primary', onclick: () => run('กำลังสำรองข้อมูล', async () => {
@@ -688,6 +728,7 @@
     const supported = 'Notification' in window, perm = supported ? Notification.permission : 'unsupported';
     const nBtn = h('button', { class: 'btn', onclick: async () => { if (db.settings.notify) { db.settings.notify = false; save(); } else await enableNotify(); closeModal(); settings(); } }, ic('bell'), db.settings.notify && perm === 'granted' ? 'ปิดการแจ้งเตือน' : 'เปิดการแจ้งเตือน');
     openModal('ตั้งค่า',
+      h('div', { class: 'actions' }, h('button', { class: 'btn', onclick: () => { closeModal(); db.profile ? profileEditor() : genderPicker(); } }, ic('user'), 'โปรไฟล์ของฉัน และสติ๊กเกอร์')),
       h('div', { class: 'section-title tight' }, 'การเตือน'),
       h('p', { class: 'muted' }, 'การแจ้งเตือนในเบราว์เซอร์ทำงานเมื่อเปิดหน้านี้ไว้ ส่วนบน iPhone และ iPad ต้องเพิ่มเว็บไว้ที่หน้าจอโฮมก่อน หากต้องการให้โทรศัพท์เตือนแม้ไม่ได้เปิดแอป ให้ส่งออกเป็นไฟล์ปฏิทินแล้วเปิดด้วยแอปปฏิทิน'),
       h('div', { class: 'actions' }, nBtn, h('button', { class: 'btn', onclick: () => { const items = allIcsItems(); if (!items.length) return toast('ยังไม่มีวันสำคัญหรือแผนให้ส่งออก'); downloadIcs(items, 'heartlog.ics'); } }, ic('calendar'), 'ส่งออกไฟล์ปฏิทิน')),
@@ -705,7 +746,7 @@
   const empt = (t, s) => h('div', { class: 'empty' }, h('b', null, t), s);
   const sectionTitle = (t, small) => h('div', { class: 'section-title' }, t, small ? h('small', null, small) : null);
 
-  function companion(mood) { const d = h('div', { class: 'companion' }); const a = Avatars.mount(d, 'chibi', mood); return { el: d, api: a }; }
+  function companion(mood) { const d = h('div', { class: 'companion' }); const a = db.profile ? Profile.mount(d, db.profile, mood, { bg: true }) : Avatars.mount(d, 'chibi', mood); return { el: d, api: a }; }
 
   function onboarding() {
     const c = companion('smile');
