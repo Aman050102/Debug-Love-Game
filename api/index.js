@@ -1,7 +1,7 @@
 /* Heartlog API — Vercel Function backed by Postgres (Neon). Photos and shared pages are stored in SQL too.
    Owner routes need `Authorization: Bearer <session>` (from Google sign-in, see /auth/google) or the legacy APP_TOKEN.
    Every row belongs to one user. GET /api/s/:id is public (unguessable id).
-   Env: DATABASE_URL, GOOGLE_CLIENT_ID, ALLOWED_EMAILS (comma list), optional SESSION_SECRET, APP_TOKEN. */
+   Env: DATABASE_URL, GOOGLE_CLIENT_ID, ALLOWED_EMAILS (comma list), SESSION_SECRET (required, random), optional APP_TOKEN. */
 import { neon } from '@neondatabase/serverless';
 import crypto from 'node:crypto';
 
@@ -25,7 +25,8 @@ const MAX_PARTS = 40;
 const SESSION_DAYS = 30;
 
 const allowed = () => String(process.env.ALLOWED_EMAILS || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
-const secret = () => process.env.SESSION_SECRET || process.env.APP_TOKEN || '';
+/* dedicated key: never reuse APP_TOKEN, or its holder could mint sessions for any user */
+const secret = () => process.env.SESSION_SECRET || '';
 const b64 = (b) => Buffer.from(b).toString('base64url');
 const sign = (p) => b64(crypto.createHmac('sha256', secret()).update(p).digest());
 const eq = (a, b) => crypto.timingSafeEqual(sha(a), sha(b));
@@ -37,7 +38,7 @@ function makeSession(user) {
 }
 function readSession(tok) {
   const m = /^hl\.([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/.exec(tok); if (!m || !secret() || !eq(sign(m[1]), m[2])) return null;
-  try { const u = JSON.parse(Buffer.from(m[1], 'base64url').toString()); return u.exp > Date.now() && u.uid ? u : null; } catch { return null; }
+  try { const u = JSON.parse(Buffer.from(m[1], 'base64url').toString()); return u.exp > Date.now() && u.uid && allowed().includes(u.email) ? u : null; /* removing an e-mail from ALLOWED_EMAILS revokes its sessions */ } catch { return null; }
 }
 /** the first allowed e-mail adopts data saved before accounts existed */
 const uidFor = (email, sub) => (email === allowed()[0] ? 'owner' : 'g:' + sub);
