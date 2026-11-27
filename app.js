@@ -811,7 +811,6 @@
     openModal('ตั้งค่า',
       h('div', { class: 'actions' }, h('button', { class: 'btn', onclick: () => { closeModal(); db.profile ? profileEditor() : genderPicker(); } }, ic('user'), 'โปรไฟล์ของฉัน และสติ๊กเกอร์')),
       h('div', { class: 'section-title tight' }, 'การเตือน'),
-      h('p', { class: 'muted' }, 'การแจ้งเตือนในเบราว์เซอร์ทำงานเมื่อเปิดหน้านี้ไว้ ส่วนบน iPhone และ iPad ต้องเพิ่มเว็บไว้ที่หน้าจอโฮมก่อน หากต้องการให้โทรศัพท์เตือนแม้ไม่ได้เปิดแอป ให้ส่งออกเป็นไฟล์ปฏิทินแล้วเปิดด้วยแอปปฏิทิน'),
       h('div', { class: 'actions' }, nBtn, h('button', { class: 'btn', onclick: () => { const items = allIcsItems(); if (!items.length) return toast('ยังไม่มีวันสำคัญหรือแผนให้ส่งออก'); downloadIcs(items, 'heartlog.ics'); } }, ic('calendar'), 'ส่งออกไฟล์ปฏิทิน')),
       h('div', { class: 'section-title tight' }, 'ข้อมูล'),
       h('p', { class: 'muted' }, 'ข้อมูลทั้งหมดเก็บในเบราว์เซอร์เครื่องนี้เท่านั้น ไม่ได้ส่งออกไปที่ใด ควรดาวน์โหลดไฟล์สำรองเป็นระยะ'),
