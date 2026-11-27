@@ -93,7 +93,7 @@
     const e = customEmoji(m);
     if (e && Photos.get(e.photoId)) return h('img', { class: 'ico emo-img', src: Photos.get(e.photoId), alt: e.name || '' });
     const box = h('span', { class: 'emo-av' }), mk = MOODS.some((x) => x[0] === m) ? m : 'happy';
-    if (db.profile) box.innerHTML = Profile.svg(db.profile, mk, { sticker: true, crop: '30 30 240 240' }); else Avatars.mount(box, 'sticker', mk); return box;
+    if (db.profile) box.append(avatarEl(db.profile, mk, { sticker: true, crop: '30 30 240 240' })); else Avatars.mount(box, 'sticker', mk); return box;
   };
   const KINDS = [['birthday', 'วันเกิด', 'cake'], ['anniversary', 'วันครบรอบ', 'heart'], ['special', 'วันสำคัญ', 'flag'], ['appointment', 'นัดหมาย', 'clock']];
   const KIND_ICON = { birthday: 'cake', anniversary: 'heart', special: 'flag', appointment: 'clock', memory: 'photo', plan: 'calendar' };
@@ -611,38 +611,56 @@
 
   /* ---------- profile: first-time gender pick + line-art avatar editor with random + sticker pack ---------- */
   const GENDERS = [['f', 'ผู้หญิง'], ['m', 'ผู้ชาย'], ['x', 'ไม่ระบุ']];
+  /* one avatar node for any style: our line-art builder, or the earlier cartoon styles of "พี่หมี" (chibi, sticker, flat, bear) */
+  const avatarEl = (cfg, mood, o = {}) => {
+    const c = Profile.sane(cfg), box = h('span', { class: 'av-box' });
+    if (c.style !== 'line') { if (o.bg) box.style.background = c.c.bg; Avatars.mount(box, c.style, mood); } else box.innerHTML = Profile.svg(c, mood, o);
+    return box;
+  };
   function genderPicker() {
     const cards = GENDERS.map(([g, t]) => {
-      const cfg = Profile.random(g); const box = h('span', { class: 'gp-av' }); box.innerHTML = Profile.svg(cfg, 'smile', { bg: true });
-      return h('button', { type: 'button', class: 'style-card gp', onclick: () => { db.profile = cfg; save(); profileEditor({ first: true }); } }, box, h('b', null, t));
+      const cfg = Profile.random(g);
+      return h('button', { type: 'button', class: 'style-card gp', onclick: () => { db.profile = cfg; save(); profileEditor({ first: true }); } }, h('span', { class: 'gp-av' }, avatarEl(cfg, 'smile', { bg: true })), h('b', null, t));
     });
     openModal('เริ่มต้นสร้างโปรไฟล์', h('p', { class: 'muted' }, 'เลือกก่อนว่าตัวคุณเป็นแบบไหน จะได้ชุดผมและเสื้อผ้าที่เหมาะ แล้วแต่งต่อหรือกดสุ่มได้เลย ปรับเปลี่ยนได้ทุกเมื่อ'), h('div', { class: 'gp-grid' }, cards),
       h('div', { class: 'actions' }, h('button', { class: 'btn', onclick: () => { closeModal(); render(); } }, 'ไว้ก่อน')));
   }
   function profileEditor(opts = {}) {
-    let cfg = Profile.sane(db.profile || Profile.random('x')), tab = 'hair', mood = 'smile';
+    let cfg = Profile.sane(db.profile || Profile.random('x')), tab = 'style', mood = 'smile';
     const preview = h('div', { class: 'pe-preview', title: 'แตะเพื่อเปลี่ยนสีหน้า', onclick: () => { const L = ['smile', 'happy', 'love', 'wink', 'shy', 'laugh', 'cool']; mood = L[(L.indexOf(mood) + 1) % L.length]; drawPreview(); } });
-    const drawPreview = () => { preview.innerHTML = Profile.svg(cfg, mood, { bg: true }); };
-    const panel = h('div', { class: 'pe-panel' }), tabs = h('div', { class: 'seg pe-tabs' });
-    const TABS = [['hair', 'ผม'], ['body', 'ตัว'], ['items', 'แต่งตัว'], ['color', 'สี'], ['sticker', 'สติ๊กเกอร์']];
+    const drawPreview = () => { preview.style.background = cfg.c.bg; preview.replaceChildren(avatarEl(cfg, mood, { bg: true })); };
+    const panel = h('div', { class: 'pe-panel' }), tabs = h('div', { class: 'seg pe-tabs', role: 'tablist' }), where = h('div', { class: 'pe-where', 'aria-live': 'polite' });
+    const TABS = [['style', 'สไตล์'], ['hair', 'ผม'], ['face', 'หน้า'], ['body', 'ตัว'], ['items', 'แต่งตัว'], ['color', 'สี'], ['sticker', 'สติ๊กเกอร์']];
     const thumb = (c, crop) => { const s = h('span', { class: 'pe-th' }); s.innerHTML = Profile.svg(c, 'smile', { bg: true, crop }); return s; };
-    const optGrid = (part, crop, label) => h('div', { class: 'pe-grid' }, Profile.listFor(part, cfg.g).map((id) => h('button', { type: 'button', class: 'pe-opt', 'aria-pressed': cfg[part] === id, 'aria-label': label[id], onclick: () => { cfg = { ...cfg, [part]: id }; drawPreview(); paint(); } }, thumb({ ...cfg, [part]: id }, crop), h('small', null, label[id]))));
+    const pickOpt = (selected, label, th, on) => h('button', { type: 'button', class: 'pe-opt', 'aria-pressed': selected, 'aria-label': label, onclick: on }, th, h('small', null, label));
+    const optGrid = (part, crop, label) => h('div', { class: 'pe-grid' }, Profile.listFor(part, cfg.g).map((id) => pickOpt(cfg[part] === id, label[id], thumb({ ...cfg, [part]: id }, crop), () => { cfg = { ...cfg, [part]: id }; drawPreview(); paint(); })));
     const colorRow = (key, title) => h('div', { class: 'pe-colors' }, h('span', { class: 'muted' }, title), h('div', { class: 'pe-dots' }, Profile.PAL[key].map((col) => h('button', { type: 'button', class: 'pe-dot', style: `background:${col}`, 'aria-label': col, 'aria-pressed': cfg.c[key].toLowerCase() === col, onclick: () => { cfg = { ...cfg, c: { ...cfg.c, [key]: col } }; drawPreview(); paint(); } }))));
+    const sub = (t) => h('div', { class: 'muted pe-sub' }, t);
+    const lineOnly = () => h('div', { class: 'pe-note' }, h('p', { class: 'muted' }, 'สไตล์นี้เป็นตัวการ์ตูนสำเร็จรูป ปรับทีละชิ้นไม่ได้ ถ้าอยากแต่งผม หน้า และเสื้อผ้าเอง ให้เปลี่ยนเป็นสไตล์ "ลายเส้น"'),
+      h('button', { type: 'button', class: 'btn', onclick: () => { cfg = { ...cfg, style: 'line' }; drawPreview(); paint(); } }, 'ใช้สไตล์ลายเส้น'));
     function paint() {
-      tabs.replaceChildren(...TABS.map(([k, t]) => h('button', { type: 'button', 'aria-pressed': tab === k, onclick: () => { tab = k; paint(); } }, t)));
-      if (tab === 'hair') panel.replaceChildren(optGrid('hair', '40 40 220 200', Profile.NAMES.hair));
-      else if (tab === 'body') panel.replaceChildren(optGrid('body', '20 120 260 180', Profile.NAMES.body));
-      else if (tab === 'items') panel.replaceChildren(h('div', { class: 'muted pe-sub' }, 'แว่นตา'), optGrid('glasses', '70 90 160 110', Profile.NAMES.glasses), h('div', { class: 'muted pe-sub' }, 'ของแต่งหัว'), optGrid('acc', '60 30 180 150', Profile.NAMES.acc));
-      else if (tab === 'color') panel.replaceChildren(colorRow('hair', 'สีผม'), colorRow('skin', 'สีผิว'), colorRow('clothes', 'สีเสื้อผ้า'), colorRow('bg', 'สีพื้นหลัง'), colorRow('line', 'สีเส้น'));
-      else panel.replaceChildren(h('p', { class: 'muted' }, 'ชุดอิโมจิและสติ๊กเกอร์จากโปรไฟล์ของคุณ ใช้เป็นอารมณ์ในความทรงจำได้เลย'), h('div', { class: 'pe-stk' }, MOODS.map(([k, t]) => { const b = h('div', { class: 'pe-s' }); b.innerHTML = Profile.svg(cfg, k, { sticker: true, crop: '30 30 240 240' }); return h('div', { class: 'pe-sw' }, b, h('small', null, t)); })));
+      tabs.replaceChildren(...TABS.map(([k, t]) => h('button', { type: 'button', role: 'tab', 'aria-selected': tab === k, 'aria-pressed': tab === k, onclick: () => { tab = k; paint(); } }, t)));
+      const ti = TABS.findIndex((x) => x[0] === tab); where.replaceChildren(h('b', null, TABS[ti][1]), h('span', { class: 'muted' }, `ขั้นที่ ${ti + 1} จาก ${TABS.length}`));
+      const N = Profile.NAMES;
+      if (tab === 'style') panel.replaceChildren(h('p', { class: 'muted' }, 'เลือกแนวภาพ ลายเส้นแต่งได้ละเอียดที่สุด ส่วนชิบิ สติ๊กเกอร์ แฟลต และหมี คือตัวการ์ตูนแบบเดิมของพี่หมี'),
+        h('div', { class: 'pe-grid pe-styles' }, Profile.STYLES.map((id) => pickOpt(cfg.style === id, N.style[id], h('span', { class: 'pe-th' }, avatarEl({ ...cfg, style: id }, 'smile', { bg: true })), () => { cfg = { ...cfg, style: id }; drawPreview(); paint(); }))));
+      else if (tab === 'sticker') panel.replaceChildren(h('p', { class: 'muted' }, 'ชุดอิโมจิและสติ๊กเกอร์จากโปรไฟล์ของคุณ ใช้เป็นอารมณ์ในความทรงจำได้เลย'), h('div', { class: 'pe-stk' }, MOODS.map(([k, t]) => h('div', { class: 'pe-sw' }, h('div', { class: 'pe-s' }, avatarEl(cfg, k, { sticker: true, crop: '30 30 240 240' })), h('small', null, t)))));
+      else if (cfg.style !== 'line') panel.replaceChildren(lineOnly());
+      else if (tab === 'hair') panel.replaceChildren(optGrid('hair', '40 40 220 200', N.hair));
+      else if (tab === 'face') panel.replaceChildren(sub('ตา'), optGrid('eyes', '90 100 120 80', N.eyes), sub('คิ้ว'), optGrid('brow', '90 100 120 80', N.brow), sub('ลายบนใบหน้า'), optGrid('extra', '85 95 130 120', N.extra));
+      else if (tab === 'body') panel.replaceChildren(optGrid('body', '20 120 260 180', N.body));
+      else if (tab === 'items') panel.replaceChildren(sub('แว่นตา'), optGrid('glasses', '70 90 160 110', N.glasses), sub('ของแต่งหัว'), optGrid('acc', '60 30 180 150', N.acc));
+      else panel.replaceChildren(colorRow('hair', 'สีผม'), colorRow('skin', 'สีผิว'), colorRow('clothes', 'สีเสื้อผ้า'), colorRow('bg', 'สีพื้นหลัง'), colorRow('line', 'สีเส้น'));
     }
     const gSeg = h('div', { class: 'seg' });
-    const redo = () => { gSeg.replaceChildren(...GENDERS.map(([g, t]) => h('button', { type: 'button', 'aria-pressed': cfg.g === g, onclick: () => { cfg = Profile.sane({ ...Profile.random(g), c: cfg.c }); drawPreview(); redo(); paint(); } }, t))); };
+    const redo = () => { gSeg.replaceChildren(...GENDERS.map(([g, t]) => h('button', { type: 'button', 'aria-pressed': cfg.g === g, onclick: () => { cfg = Profile.sane({ ...Profile.random(g), style: cfg.style, c: cfg.c }); drawPreview(); redo(); paint(); } }, t))); };
+    const randomize = () => { const r = Profile.random(cfg.g); cfg = cfg.style === 'line' ? r : { ...cfg, style: pickOne(Profile.STYLES.filter((x) => x !== 'line' && x !== cfg.style)), c: r.c }; drawPreview(); paint(); };
+    const pickOne = (a) => a[Math.floor(Math.random() * a.length)];
     drawPreview(); paint(); redo();
     openModal(opts.first ? 'แต่งโปรไฟล์ของคุณ' : 'โปรไฟล์ของฉัน', preview, h('div', { class: 'actions pe-act' },
-      h('button', { type: 'button', class: 'btn', onclick: () => { cfg = Profile.random(cfg.g); cfg = { ...cfg, c: { ...cfg.c, ...Profile.random(cfg.g).c } }; drawPreview(); paint(); } }, ic('shuffle'), 'สุ่มให้เลย'),
+      h('button', { type: 'button', class: 'btn', onclick: randomize }, ic('shuffle'), 'สุ่มให้เลย'),
       h('button', { type: 'button', class: 'btn primary', onclick: () => { db.profile = cfg; if (save()) { closeModal(); render(); toast('บันทึกโปรไฟล์แล้ว'); } } }, ic('check'), 'บันทึก')),
-      gSeg, tabs, panel);
+      gSeg, tabs, where, panel);
   }
 
   /* "Sign in with Google": our own button, Google's popup (token client). The access token goes only to our /api/auth/google */
@@ -746,7 +764,12 @@
   const empt = (t, s) => h('div', { class: 'empty' }, h('b', null, t), s);
   const sectionTitle = (t, small) => h('div', { class: 'section-title' }, t, small ? h('small', null, small) : null);
 
-  function companion(mood) { const d = h('div', { class: 'companion' }); const a = db.profile ? Profile.mount(d, db.profile, mood, { bg: true }) : Avatars.mount(d, 'chibi', mood); return { el: d, api: a }; }
+  function companion(mood) {
+    const d = h('div', { class: 'companion' });
+    if (!db.profile) return { el: d, api: Avatars.mount(d, 'chibi', mood) };
+    const put = (m) => d.replaceChildren(avatarEl(db.profile, m, { bg: true })); put(mood);
+    return { el: d, api: { set(m) { put(m); return this; } } };
+  }
 
   function onboarding() {
     const c = companion('smile');

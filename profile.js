@@ -4,36 +4,41 @@
    Moods match the app's mood keys (happy, love, laugh, wow, think, sad, shy, wink, kiss, cool, sleepy, cry, angry, sick, party, star, fire, gift, smile, neutral). */
 (function () {
   const PAL = {
-    hair: ['#1a1412', '#5a3a2e', '#a9503f', '#e7b84a', '#6b6f8f', '#d97ba0', '#e9e2d6'],
-    skin: ['#ffffff', '#fde4d4', '#f3c9a5', '#d9a06b', '#a96b42', '#6e4529'],
-    clothes: ['#ffffff', '#ff5a45', '#f9a836', '#69d08a', '#58a7e8', '#d9a7ee', '#2c2c3a'],
-    bg: ['#f5f3f0', '#4f86ee', '#f9a836', '#10b872', '#6a5bb0', '#ff5a45', '#f7c6d4'],
-    line: ['#111111', '#0b3036', '#3a3050', '#9a4650', '#1e7a5a', '#4a4a8f']
+    hair: ['#1a1412', '#3b2a22', '#5a3a2e', '#8a5a3c', '#a9503f', '#c9794a', '#e7b84a', '#f4e3a1', '#6b6f8f', '#2b4a8f', '#3aa386', '#7a4bd1', '#d97ba0', '#e9e2d6'],
+    skin: ['#ffffff', '#fde4d4', '#f8d5bd', '#f3c9a5', '#e5b48a', '#d9a06b', '#bf875a', '#a96b42', '#8a5535', '#6e4529'],
+    clothes: ['#ffffff', '#f5ecd7', '#ff5a45', '#f26d8f', '#f9a836', '#ffd54a', '#69d08a', '#2e9e7d', '#58a7e8', '#3d5fc4', '#d9a7ee', '#8a6bd1', '#8a8f98', '#2c2c3a'],
+    bg: ['#f5f3f0', '#fbe6ec', '#f7c6d4', '#ffe6a8', '#f9a836', '#cfeedd', '#10b872', '#cfe3fb', '#4f86ee', '#d9d2f2', '#6a5bb0', '#ff5a45'],
+    line: ['#111111', '#0b3036', '#3a3050', '#9a4650', '#1e7a5a', '#4a4a8f', '#5a3a2e']
   };
   const NAMES = {
-    hair: { bob: 'บ็อบ', long: 'ยาวตรง', ponytail: 'หางม้า', bun: 'มวย', twin: 'แกละ', curly: 'ลอน', wavy: 'ยาวลอน', cap: 'สั้นเก๋', short: 'สั้น', side: 'แสกข้าง', curlym: 'หยิกสั้น', buzz: 'เกรียน', fringe: 'หน้าม้า', messy: 'ยุ่งๆ' },
-    body: { tee: 'เสื้อยืด', hoodie: 'ฮู้ด', collar: 'เสื้อโปโล', sweater: 'สเวตเตอร์', dress: 'เดรส', blazer: 'เบลเซอร์', tank: 'แขนกุด' },
-    glasses: { none: 'ไม่ใส่', round: 'กลม', small: 'เล็ก', square: 'เหลี่ยม' },
-    acc: { none: 'ไม่มี', bow: 'โบว์', flower: 'ดอกไม้', cap: 'หมวกแก๊ป', cat: 'หูแมว', band: 'ที่คาดผม', star: 'กิ๊บดาว', heart: 'กิ๊บหัวใจ' }
+    hair: { hime: 'ฮิเมะ', braid: 'เปียข้าง', spacebuns: 'สองมวย', shag: 'ซอยยุ่ง', bowl: 'ทรงบาวล์', afro: 'แอโฟร', undercut: 'อันเดอร์คัต', topknot: 'จุกมวย', mohawk: 'โมฮอว์ก', bald: 'หัวเลี่ยน', bob: 'บ็อบ', long: 'ยาวตรง', ponytail: 'หางม้า', bun: 'มวย', twin: 'แกละ', curly: 'ลอน', wavy: 'ยาวลอน', cap: 'สั้นเก๋', short: 'สั้น', side: 'แสกข้าง', curlym: 'หยิกสั้น', buzz: 'เกรียน', fringe: 'หน้าม้า', messy: 'ยุ่งๆ' },
+    body: { turtleneck: 'คอเต่า', jacket: 'แจ็คเก็ต', stripe: 'ลายทาง', overall: 'เอี๊ยม', uniform: 'ชุดนักเรียน', tee: 'เสื้อยืด', hoodie: 'ฮู้ด', collar: 'เสื้อโปโล', sweater: 'สเวตเตอร์', dress: 'เดรส', blazer: 'เบลเซอร์', tank: 'แขนกุด' },
+    glasses: { cat: 'แคทอาย', sun: 'กันแดด', half: 'ครึ่งกรอบ', none: 'ไม่ใส่', round: 'กลม', small: 'เล็ก', square: 'เหลี่ยม' },
+    acc: { beanie: 'ไหมพรม', crown: 'มงกุฎ', bunny: 'หูกระต่าย', headphone: 'หูฟัง', halo: 'ฮาโล', wreath: 'มงกุฎดอกไม้', none: 'ไม่มี', bow: 'โบว์', flower: 'ดอกไม้', cap: 'หมวกแก๊ป', cat: 'หูแมว', band: 'ที่คาดผม', star: 'กิ๊บดาว', heart: 'กิ๊บหัวใจ' }
   };
+  NAMES.eyes = { dot: 'จุด', lash: 'ขนตา', oval: 'วงรี' }; NAMES.brow = { none: 'ไม่มี', soft: 'บาง', thick: 'หนา', arch: 'โค้ง' }; NAMES.extra = { none: 'ไม่มี', freckles: 'กระ', mustache: 'หนวด', beard: 'เครา', mole: 'ไฝ' };
+  NAMES.style = { line: 'ลายเส้น', chibi: 'ชิบิ (พี่หมี)', sticker: 'สติ๊กเกอร์', flat: 'แฟลต', bear: 'หมี' };
+  const STYLES = ['line', 'chibi', 'sticker', 'flat', 'bear'];
   const LISTS = {
-    hair: { f: ['bob', 'long', 'ponytail', 'bun', 'twin', 'curly', 'wavy', 'cap'], m: ['short', 'side', 'curlym', 'buzz', 'fringe', 'messy'] },
-    body: { f: ['tee', 'hoodie', 'collar', 'dress', 'sweater', 'tank', 'blazer'], m: ['tee', 'hoodie', 'collar', 'sweater', 'blazer', 'tank'] },
-    glasses: ['none', 'round', 'small', 'square'],
-    acc: ['none', 'bow', 'flower', 'cap', 'cat', 'band', 'star', 'heart']
+    hair: { f: ['bob', 'long', 'ponytail', 'bun', 'twin', 'curly', 'wavy', 'cap', 'hime', 'braid', 'spacebuns', 'shag', 'bowl'], m: ['short', 'side', 'curlym', 'buzz', 'fringe', 'messy', 'undercut', 'afro', 'topknot', 'mohawk', 'bowl', 'bald'] },
+    body: { f: ['tee', 'hoodie', 'collar', 'dress', 'sweater', 'tank', 'blazer', 'turtleneck', 'jacket', 'stripe', 'overall', 'uniform'], m: ['tee', 'hoodie', 'collar', 'sweater', 'blazer', 'tank', 'turtleneck', 'jacket', 'stripe', 'overall', 'uniform'] },
+    glasses: ['none', 'round', 'small', 'square', 'cat', 'half', 'sun'],
+    eyes: ['dot', 'lash', 'oval'], brow: ['none', 'soft', 'thick', 'arch'], extra: ['none', 'freckles', 'mustache', 'beard', 'mole'],
+    acc: ['none', 'bow', 'flower', 'cap', 'cat', 'band', 'star', 'heart', 'beanie', 'crown', 'bunny', 'headphone', 'halo', 'wreath']
   };
-  LISTS.hair.x = [...LISTS.hair.f, ...LISTS.hair.m]; LISTS.body.x = [...LISTS.body.f];
+  LISTS.hair.x = [...new Set([...LISTS.hair.f, ...LISTS.hair.m])]; LISTS.body.x = [...LISTS.body.f];
   const listFor = (part, g) => (LISTS[part][g] ? LISTS[part][g] : LISTS[part]);
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
-  const defaults = (g) => ({ g, hair: LISTS.hair[g][0], body: 'tee', glasses: 'none', acc: 'none', c: { hair: PAL.hair[0], skin: PAL.skin[0], clothes: PAL.clothes[0], bg: PAL.bg[0], line: PAL.line[0] } });
+  const defaults = (g) => ({ style: 'line', g, hair: LISTS.hair[g][0], body: 'tee', glasses: 'none', acc: 'none', eyes: 'dot', brow: 'soft', extra: 'none', c: { hair: PAL.hair[0], skin: PAL.skin[0], clothes: PAL.clothes[0], bg: PAL.bg[0], line: PAL.line[0] } });
   const random = (g = 'x') => ({
-    g, hair: pick(LISTS.hair[g]), body: pick(LISTS.body[g]), glasses: Math.random() < .35 ? pick(LISTS.glasses.slice(1)) : 'none', acc: Math.random() < .5 ? pick(LISTS.acc.slice(1)) : 'none',
+    style: 'line', g, hair: pick(LISTS.hair[g]), body: pick(LISTS.body[g]), glasses: Math.random() < .35 ? pick(LISTS.glasses.slice(1)) : 'none', acc: Math.random() < .5 ? pick(LISTS.acc.slice(1)) : 'none',
+    eyes: pick(LISTS.eyes), brow: pick(LISTS.brow), extra: Math.random() < .3 ? pick(LISTS.extra.slice(1).filter((x) => g === 'f' ? (x === 'freckles' || x === 'mole') : g === 'm' ? true : x === 'freckles' || x === 'mole')) : 'none',
     c: { hair: pick(PAL.hair), skin: pick(PAL.skin), clothes: pick(PAL.clothes), bg: pick(PAL.bg.slice(0, 1).concat(PAL.bg.slice(1))), line: PAL.line[0] }
   });
   const sane = (cfg) => { // tolerate old/partial data
     const g = ['f', 'm', 'x'].includes(cfg && cfg.g) ? cfg.g : 'x', d = defaults(g), c = (cfg && cfg.c) || {};
     const ok = (v, a, f) => (a.includes(v) ? v : f);
-    return { g, hair: ok(cfg && cfg.hair, LISTS.hair[g], d.hair), body: ok(cfg && cfg.body, LISTS.body[g], d.body), glasses: ok(cfg && cfg.glasses, LISTS.glasses, 'none'), acc: ok(cfg && cfg.acc, LISTS.acc, 'none'),
+    return { style: ok(cfg && cfg.style, STYLES, 'line'), g, eyes: ok(cfg && cfg.eyes, LISTS.eyes, 'dot'), brow: ok(cfg && cfg.brow, LISTS.brow, 'soft'), extra: ok(cfg && cfg.extra, LISTS.extra, 'none'), hair: ok(cfg && cfg.hair, LISTS.hair[g], d.hair), body: ok(cfg && cfg.body, LISTS.body[g], d.body), glasses: ok(cfg && cfg.glasses, LISTS.glasses, 'none'), acc: ok(cfg && cfg.acc, LISTS.acc, 'none'),
       c: { hair: /^#[0-9a-f]{6}$/i.test(c.hair) ? c.hair : d.c.hair, skin: /^#[0-9a-f]{6}$/i.test(c.skin) ? c.skin : d.c.skin, clothes: /^#[0-9a-f]{6}$/i.test(c.clothes) ? c.clothes : d.c.clothes, bg: /^#[0-9a-f]{6}$/i.test(c.bg) ? c.bg : d.c.bg, line: /^#[0-9a-f]{6}$/i.test(c.line) ? c.line : d.c.line } };
   };
 
@@ -65,6 +70,17 @@
       buzz: { b: '', f: P('M99 122 Q98 80 150 76 Q202 80 201 122 Q190 100 150 98 Q110 100 99 122 Z', H, 3, 'fill-opacity=".4"') },
       fringe: { b: '', f: P('M97 130 Q94 76 150 70 Q206 76 203 130 L192 108 L180 124 L166 104 L150 122 L134 104 L120 124 L108 108 Z', H) },
       messy: { b: '', f: P('M96 128 Q88 84 112 70 L120 86 L134 62 L148 82 L164 60 L176 84 L194 68 Q214 90 204 128 Q190 100 150 100 Q112 100 96 128 Z', H) }
+,
+      hime: { b: P('M94 134 Q88 62 150 60 Q212 62 206 134 L214 262 Q150 274 86 262 Z', H), f: P('M97 128 Q96 80 150 76 Q204 80 203 128 L203 110 Q150 100 97 110 Z', H) + P('M97 118 L90 196 L108 196 L108 126 Z', H) + P('M203 118 L210 196 L192 196 L192 126 Z', H) },
+      braid: { b: P(cap, H) + circ(214, 150, 11, H) + circ(218, 174, 11, H) + circ(214, 198, 11, H) + circ(206, 128, 6, '#ff7a95'), f: P(bangs, H) },
+      spacebuns: { b: circ(110, 70, 19, H) + circ(190, 70, 19, H) + P(cap, H), f: P(bangs, H) },
+      shag: { b: P('M94 140 L84 176 L104 164 Z M206 140 L216 176 L196 164 Z', H), f: P('M96 142 Q88 78 150 68 Q212 78 204 142 L196 118 L184 138 L172 112 L150 134 L128 112 L116 138 L104 118 Z', H) },
+      bowl: { b: P('M96 136 Q90 72 150 66 Q210 72 204 136 L204 152 L196 152 L196 120 L104 120 L104 152 L96 152 Z', H), f: P('M97 128 Q96 82 150 78 Q204 82 203 128 L203 108 Q150 96 97 108 Z', H) },
+      afro: { b: `<circle cx="150" cy="104" r="72" fill="${H}" stroke="${L}" stroke-width="4"/>`, f: P('M106 118 Q150 90 194 118 Q190 98 150 94 Q110 98 106 118 Z', H) },
+      undercut: { b: '', f: P('M104 112 Q100 76 150 68 Q200 76 196 112 Q172 92 150 96 Q128 92 104 112 Z', H) + P('M98 126 Q98 106 106 108 L106 132 Z', H, 3, 'fill-opacity=".35"') + P('M202 126 Q202 106 194 108 L194 132 Z', H, 3, 'fill-opacity=".35"') },
+      topknot: { b: circ(150, 56, 16, H), f: P('M98 126 Q96 74 150 70 Q204 74 202 126 Q190 98 150 96 Q110 98 98 126 Z', H) },
+      mohawk: { b: '', f: P('M104 120 Q106 100 130 98 L170 98 Q194 100 196 120 Q170 104 130 104 Z', H, 3, 'fill-opacity=".3"') + P('M136 100 L140 54 L150 72 L158 50 L164 72 L172 56 L166 100 Z', H) },
+      bald: { b: '', f: line('M120 100 Q150 84 180 100', 3) }
     }[cfg.hair];
 
     const T = 'M62 300 Q64 236 116 214 Q150 232 184 214 Q236 236 238 300 Z', neck = `<path d="M130 184 L130 218 Q150 232 170 218 L170 184 Z" fill="${S}" stroke="${L}" stroke-width="4" stroke-linejoin="round"/>`;
@@ -76,6 +92,12 @@
       dress: neck + P('M100 300 Q102 238 124 216 Q150 232 176 216 Q198 238 200 300 Z', C) + line('M104 264 Q150 276 196 264', 3),
       blazer: neck + P(T, C) + P('M126 216 L150 262 L174 216 Q150 232 126 216 Z', '#fff') + line('M118 214 L146 264 L132 300') + line('M182 214 L154 264 L168 300'),
       tank: P('M62 300 Q66 244 112 220 L120 234 Q88 254 86 300 Z', S) + P('M238 300 Q234 244 188 220 L180 234 Q212 254 214 300 Z', S) + neck + P('M104 300 Q106 244 126 218 Q150 234 174 218 Q194 244 196 300 Z', C)
+,
+      turtleneck: neck + P(T, C) + P('M124 190 L124 224 Q150 238 176 224 L176 190 Q150 198 124 190 Z', C) + line('M126 206 Q150 214 174 206', 3),
+      jacket: neck + P(T, C) + P('M128 216 L150 232 L172 216 Q150 238 128 216 Z', '#fff') + P('M116 214 L136 246 L150 230 L142 214 Z', C) + P('M184 214 L164 246 L150 230 L158 214 Z', C) + line('M150 232 L150 300', 3) + line('M104 278 L124 278', 3) + line('M176 278 L196 278', 3),
+      stripe: neck + P(T, C) + `<g clip-path="url(#${id}t)">` + [238, 258, 278].map((y) => `<path d="M60 ${y} L240 ${y}" stroke="#fff" stroke-width="9"/>`).join('') + '</g>' + P(T, 'none'),
+      overall: neck + P(T, '#fff') + P('M96 300 L100 250 L200 250 L204 300 Z', C) + P('M108 250 L116 216 L128 218 L122 250 Z', C) + P('M192 250 L184 216 L172 218 L178 250 Z', C) + circ(122, 250, 3.5, '#ffc933') + circ(178, 250, 3.5, '#ffc933'),
+      uniform: neck + P(T, '#fff') + P('M100 300 Q104 246 130 226 L150 254 L170 226 Q196 246 200 300 Z', C) + P('M118 214 L138 236 L150 224 Z', '#fff') + P('M182 214 L162 236 L150 224 Z', '#fff') + P('M140 232 L150 226 L160 232 L150 244 Z', '#e84a5f') + P('M150 244 L143 270 L150 264 L157 270 Z', '#e84a5f')
     }[cfg.body];
 
     /* face */
@@ -111,10 +133,19 @@
       case 'gift': eyes = arc(130) + arc(170); mouth = open; extra = blush; break;
     }
 
+    if (eyes === dots) eyes = { dot: dots, lash: dots + line('M122 138 L116 134', 3) + line('M124 133 L120 128', 3) + line('M178 138 L184 134', 3) + line('M176 133 L180 128', 3), oval: `<ellipse cx="130" cy="142" rx="4.5" ry="7.5" fill="${L}"/><ellipse cx="170" cy="142" rx="4.5" ry="7.5" fill="${L}"/>` }[cfg.eyes] || dots;
+    const BROW = { none: '', soft: line('M120 127 Q130 121 140 125', 3) + line('M160 125 Q170 121 180 127', 3), thick: line('M119 128 L140 125', 6) + line('M160 125 L181 128', 6), arch: line('M119 130 Q130 116 141 126', 3.5) + line('M159 126 Q170 116 181 130', 3.5) };
+    const brows = ['neutral', 'smile', 'happy', 'laugh', 'shy', 'wink', 'kiss', 'think', 'party', 'gift', 'fire'].includes(m) ? BROW[cfg.brow] : '';
+    const beard = cfg.extra === 'beard' ? P('M101 150 Q104 198 150 206 Q196 198 199 150 Q188 178 150 180 Q112 178 101 150 Z', H, 4) : '';
+    const marks = { none: '', beard: '', freckles: [[118, 157], [125, 162], [132, 156], [168, 156], [175, 162], [182, 157]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.9" fill="#c98a63"/>`).join(''), mustache: P('M131 165 Q140 158 150 164 Q160 158 169 165 Q160 171 150 167 Q140 171 131 165 Z', H, 3), mole: `<circle cx="168" cy="172" r="2.4" fill="${L}"/>` }[cfg.extra] || '';
     const GL = {
       none: '', round: `<circle cx="130" cy="142" r="16" fill="none" stroke="${L}" stroke-width="3.5"/><circle cx="170" cy="142" r="16" fill="none" stroke="${L}" stroke-width="3.5"/>` + line('M146 140 L154 140', 3.5),
       small: `<circle cx="130" cy="142" r="11" fill="none" stroke="${L}" stroke-width="3.5"/><circle cx="170" cy="142" r="11" fill="none" stroke="${L}" stroke-width="3.5"/>` + line('M141 140 L159 140', 3.5),
       square: `<rect x="112" y="130" width="34" height="26" rx="6" fill="none" stroke="${L}" stroke-width="3.5"/><rect x="154" y="130" width="34" height="26" rx="6" fill="none" stroke="${L}" stroke-width="3.5"/>` + line('M146 140 L154 140', 3.5)
+,
+      cat: `<path d="M110 140 Q112 130 126 130 L146 134 Q148 150 134 154 Q114 154 110 140 Z" fill="none" stroke="${L}" stroke-width="3.5" stroke-linejoin="round"/><path d="M190 140 Q188 130 174 130 L154 134 Q152 150 166 154 Q186 154 190 140 Z" fill="none" stroke="${L}" stroke-width="3.5" stroke-linejoin="round"/>` + line('M146 138 L154 138', 3.5),
+      half: line('M112 140 Q130 126 148 140', 3.5) + line('M152 140 Q170 126 188 140', 3.5) + line('M148 138 L152 138', 3.5) + line('M112 140 L112 150', 3) + line('M188 140 L188 150', 3),
+      sun: `<rect x="110" y="131" width="36" height="24" rx="10" fill="#1d1d2b"/><rect x="154" y="131" width="36" height="24" rx="10" fill="#1d1d2b"/>` + line('M146 140 L154 140', 3.5) + `<path d="M118 138 L126 138" stroke="#fff" stroke-opacity=".55" stroke-width="2.5" stroke-linecap="round"/><path d="M162 138 L170 138" stroke="#fff" stroke-opacity=".55" stroke-width="2.5" stroke-linecap="round"/>`
     }[cfg.glasses];
     const ACC = {
       none: '',
@@ -125,18 +156,25 @@
       band: line('M98 118 Q150 52 202 118', 9).replace(`stroke="${L}"`, 'stroke="#ff7a95"') + line('M98 118 Q150 52 202 118', 2),
       star: `<path d="M118 78 L123 90 L136 92 L126 100 L129 113 L118 106 L107 113 L110 100 L100 92 L113 90 Z" fill="#ffc933" stroke="${L}" stroke-width="3" stroke-linejoin="round"/>`,
       heart: `<path d="${heartPath(184, 80, 11)}" fill="#ff5a6e" stroke="${L}" stroke-width="3" stroke-linejoin="round"/>`
+,
+      beanie: P('M98 114 Q98 62 150 60 Q202 62 202 114 Z', '#e86a5a') + P('M95 112 L205 112 L205 126 L95 126 Z', '#d4544a') + circ(150, 58, 9, '#fff') + line('M110 112 L110 126', 3) + line('M130 112 L130 126', 3) + line('M150 112 L150 126', 3) + line('M170 112 L170 126', 3) + line('M190 112 L190 126', 3),
+      crown: P('M112 86 L118 56 L134 74 L150 52 L166 74 L182 56 L188 86 Z', '#ffc933') + circ(150, 52, 4, '#ff5a6e') + circ(118, 56, 3.5, '#58a7e8') + circ(182, 56, 3.5, '#58a7e8'),
+      bunny: P('M120 92 Q104 34 122 32 Q140 34 136 90 Z', '#fff') + P('M164 90 Q160 34 178 32 Q196 34 180 92 Z', '#fff') + P('M122 80 Q114 46 122 44 Q130 46 129 80 Z', '#ffb3c1', 2.5) + P('M171 80 Q168 46 178 44 Q186 46 178 80 Z', '#ffb3c1', 2.5),
+      headphone: line('M96 134 Q96 60 150 60 Q204 60 204 134', 7) + `<rect x="86" y="118" width="20" height="38" rx="9" fill="#58a7e8" stroke="${L}" stroke-width="4"/><rect x="194" y="118" width="20" height="38" rx="9" fill="#58a7e8" stroke="${L}" stroke-width="4"/>`,
+      halo: `<ellipse cx="150" cy="60" rx="36" ry="9" fill="none" stroke="#ffc933" stroke-width="7"/><ellipse cx="150" cy="60" rx="36" ry="9" fill="none" stroke="${L}" stroke-width="1.5"/>`,
+      wreath: [200, 222, 244, 266, 288, 310, 332].map((a, i) => { const r = (a * Math.PI) / 180, x = (150 + 56 * Math.cos(r)).toFixed(1), y = (112 + 56 * Math.sin(r)).toFixed(1); return `<circle cx="${(+x + 6).toFixed(1)}" cy="${(+y + 6).toFixed(1)}" r="5" fill="#69d08a"/><circle cx="${x}" cy="${y}" r="7" fill="${['#ff7a95', '#fff', '#ffc933'][i % 3]}" stroke="${L}" stroke-width="3"/>`; }).join('')
     }[cfg.acc];
 
     const face = `<ellipse cx="150" cy="138" rx="50" ry="56" fill="${S}" stroke="${L}" stroke-width="4"/>` + circ(99, 142, 8, S) + circ(201, 142, 8, S);
-    const person = (HAIR.b || '') + BODY + face + eyes + mouth + extra + (cfg.acc === 'cap' || cfg.acc === 'cat' ? '' : '') + HAIR.f + GL + ACC;
+    const person = (HAIR.b || '') + BODY + face + beard + eyes + brows + mouth + marks + extra + HAIR.f + GL + ACC;
     const fid = `${id}f`, vb = o.crop || '0 0 300 300';
     const filter = o.sticker ? `<filter id="${fid}" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="7" result="d"/><feFlood flood-color="#fff"/><feComposite in2="d" operator="in" result="o"/><feDropShadow in="o" dx="0" dy="2" stdDeviation="2" flood-opacity=".25" result="s"/><feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge></filter>` : '';
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" class="pf-av" role="img" aria-label="โปรไฟล์ ${m}"><defs>${filter}<clipPath id="${id}c"><rect x="0" y="0" width="300" height="300" rx="46"/></clipPath></defs>` +
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" class="pf-av" role="img" aria-label="โปรไฟล์ ${m}"><defs>${filter}<clipPath id="${id}t"><path d="${T}"/></clipPath><clipPath id="${id}c"><rect x="0" y="0" width="300" height="300" rx="46"/></clipPath></defs>` +
       (o.bg ? `<g clip-path="url(#${id}c)"><rect width="300" height="300" fill="${B}"/>${person}</g>` : `<g ${o.sticker ? `filter="url(#${fid})"` : ''} clip-path="url(#${id}c)">${person}</g>`) + '</svg>';
   }
 
   window.Profile = {
-    PAL, NAMES, LISTS, listFor, defaults, random, sane,
+    PAL, NAMES, LISTS, STYLES, listFor, defaults, random, sane,
     moods: ['neutral', 'smile', 'happy', 'love', 'laugh', 'wow', 'think', 'sad', 'shy', 'wink', 'kiss', 'cool', 'sleepy', 'cry', 'angry', 'sick', 'party', 'star', 'fire', 'gift'],
     svg,
     /** draws into el; returns { set(mood), cfg(c) } like Avatars.mount */

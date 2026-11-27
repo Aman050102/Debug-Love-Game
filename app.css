@@ -518,3 +518,14 @@ details summary { cursor: pointer; padding: 8px 0; }
 @media (max-width: 380px) { .logo { width: 38px; height: 38px; } }
 .style-card.gp .gp-av svg { width: 100%; height: 100%; margin: 0; color: inherit; }
 .style-card.gp { gap: 8px; }
+
+.pe-tabs button { position: relative; }
+.pe-tabs button[aria-pressed=true]::after { content: ''; position: absolute; left: 50%; bottom: -3px; width: 18px; height: 3px; margin-left: -9px; border-radius: 3px; background: var(--gold); }
+.pe-where { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 2px 2px 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.pe-where b { font: 600 17px var(--serif); }
+
+.av-box { display: block; width: 100%; height: 100%; }
+.av-box > .avt { width: 100%; height: 100%; }
+.pe-styles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pe-note { text-align: center; padding: 10px 0 4px; }
+.pe-th .av-box, .gp-av .av-box { border-radius: inherit; overflow: hidden; }
