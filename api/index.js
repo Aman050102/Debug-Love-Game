@@ -1,6 +1,6 @@
 /* Heartlog API — Vercel Function backed by Postgres (Neon). Photos and shared pages are stored in SQL too.
    Owner routes need `Authorization: Bearer <session>` (from Google sign-in, see /auth/google) or the legacy APP_TOKEN.
-   Every row belongs to one user. GET /api/s/:id is public (unguessable id).
+   Every row belongs to one user. Admins = ALLOWED_EMAILS; anyone else can request access and an admin approves in the app (users table). GET /api/s/:id is public (unguessable id).
    Env: DATABASE_URL, GOOGLE_CLIENT_ID, ALLOWED_EMAILS (comma list), SESSION_SECRET (required, random), optional APP_TOKEN. */
 import { neon } from '@neondatabase/serverless';
 import crypto from 'node:crypto';
@@ -11,6 +11,7 @@ const ensure = () => (ready ||= (async () => {
   await sql`CREATE TABLE IF NOT EXISTS backups (id integer PRIMARY KEY CHECK (id = 1), data jsonb NOT NULL, updated_at timestamptz NOT NULL DEFAULT now())`;
   await sql`CREATE TABLE IF NOT EXISTS user_backups (user_id text PRIMARY KEY, data jsonb NOT NULL, updated_at timestamptz NOT NULL DEFAULT now())`;
   await sql`INSERT INTO user_backups (user_id, data, updated_at) SELECT 'owner', data, updated_at FROM backups WHERE id = 1 ON CONFLICT DO NOTHING`;
+  await sql`CREATE TABLE IF NOT EXISTS users (email text PRIMARY KEY, name text, status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','approved','denied')), requested_at timestamptz NOT NULL DEFAULT now(), decided_at timestamptz)`;
   await sql`CREATE TABLE IF NOT EXISTS photos (id text PRIMARY KEY, data text NOT NULL, size integer NOT NULL, created_at timestamptz NOT NULL DEFAULT now())`;
   await sql`ALTER TABLE photos ADD COLUMN IF NOT EXISTS user_id text NOT NULL DEFAULT 'owner'`;
   await sql`CREATE TABLE IF NOT EXISTS shares (id text PRIMARY KEY, title text, size integer NOT NULL DEFAULT 0, done boolean NOT NULL DEFAULT false, created_at timestamptz NOT NULL DEFAULT now())`;
@@ -38,19 +39,38 @@ function makeSession(user) {
 }
 function readSession(tok) {
   const m = /^hl\.([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/.exec(tok); if (!m || !secret() || !eq(sign(m[1]), m[2])) return null;
-  try { const u = JSON.parse(Buffer.from(m[1], 'base64url').toString()); return u.exp > Date.now() && u.uid && allowed().includes(u.email) ? u : null; /* removing an e-mail from ALLOWED_EMAILS revokes its sessions */ } catch { return null; }
+  try { const u = JSON.parse(Buffer.from(m[1], 'base64url').toString()); return u.exp > Date.now() && u.uid ? u : null; } catch { return null; }
 }
 /** the first allowed e-mail adopts data saved before accounts existed */
 const uidFor = (email, sub) => (email === allowed()[0] ? 'owner' : 'g:' + sub);
 
-async function verifyGoogle(credential) {
+/** accepts a Google ID token (credential) or an OAuth access token; both are checked against our client id */
+async function verifyGoogle({ credential, accessToken }) {
   const cid = process.env.GOOGLE_CLIENT_ID; if (!cid) return { error: 'ยังไม่ได้ตั้ง GOOGLE_CLIENT_ID บนเซิร์ฟเวอร์', status: 500 };
-  const r = await fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(credential));
-  if (!r.ok) return { error: 'ยืนยันตัวตนกับ Google ไม่สำเร็จ', status: 401 };
-  const t = await r.json();
-  if (t.aud !== cid || !/^(https:\/\/)?accounts\.google\.com$/.test(t.iss) || String(t.email_verified) !== 'true' || !t.email || !t.sub) return { error: 'ยืนยันตัวตนกับ Google ไม่สำเร็จ', status: 401 };
+  const bad = { error: 'ยืนยันตัวตนกับ Google ไม่สำเร็จ', status: 401 };
+  let t;
+  if (credential) {
+    const r = await fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(credential)); if (!r.ok) return bad;
+    t = await r.json(); if (!/^(https:\/\/)?accounts\.google\.com$/.test(t.iss)) return bad;
+  } else {
+    const r = await fetch('https://oauth2.googleapis.com/tokeninfo?access_token=' + encodeURIComponent(accessToken)); if (!r.ok) return bad;
+    const info = await r.json(); if (info.aud !== cid) return bad; /* token must have been issued to OUR client */
+    const u = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { Authorization: 'Bearer ' + accessToken } }); if (!u.ok) return bad;
+    t = { ...(await u.json()), aud: cid };
+  }
+  if (t.aud !== cid || String(t.email_verified) !== 'true' || !t.email || !t.sub) return bad;
   const email = String(t.email).toLowerCase();
-  if (!allowed().includes(email)) return { error: 'อีเมลนี้ยังไม่ได้รับอนุญาตให้ใช้งาน', status: 403 };
+  if (!allowed().includes(email)) {
+    const row = (await sql`SELECT status FROM users WHERE email = ${email}`)[0];
+    if (row && row.status === 'denied') return { error: 'คำขอเข้าใช้งานถูกปฏิเสธ', status: 403 };
+    if (!row || row.status === 'pending') {
+      if (!row) {
+        if ((await sql`SELECT count(*)::int AS n FROM users WHERE status = 'pending'`)[0].n >= 50) return { error: 'มีคำขอค้างอยู่มากเกินไป กรุณาลองใหม่ภายหลัง', status: 429 };
+        await sql`INSERT INTO users (email, name) VALUES (${email}, ${String(t.name || '').slice(0, 80)}) ON CONFLICT DO NOTHING`;
+      }
+      return { error: 'ส่งคำขอเข้าใช้งานแล้ว รอเจ้าของอนุมัติ แล้วลองเข้าสู่ระบบอีกครั้ง', status: 403, pending: true };
+    }
+  }
   return { user: { uid: uidFor(email, t.sub), email, name: String(t.name || '').slice(0, 80) } };
 }
 
@@ -80,20 +100,38 @@ export default async function handler(req, res) {
     /* public: sign-in */
     if (path === '/auth/config' && method === 'GET') return send(200, { googleClientId: process.env.GOOGLE_CLIENT_ID || '' });
     if (path === '/auth/google' && method === 'POST') {
-      const c = req.body && req.body.credential; if (typeof c !== 'string' || c.length > 4000) return fail(400, 'รูปแบบไม่ถูกต้อง');
+      const b = req.body || {}, c = typeof b.credential === 'string' ? b.credential : '', a = typeof b.access_token === 'string' ? b.access_token : '';
+      if ((!c && !a) || c.length > 4000 || a.length > 4000) return fail(400, 'รูปแบบไม่ถูกต้อง');
       if (!secret()) return fail(500, 'ยังไม่ได้ตั้ง SESSION_SECRET บนเซิร์ฟเวอร์');
-      const v = await verifyGoogle(c); if (v.error) return fail(v.status, v.error);
-      return send(200, { token: makeSession(v.user), user: { email: v.user.email, name: v.user.name } });
+      const v = await verifyGoogle({ credential: c, accessToken: a }); if (v.error) { res.status(v.status).setHeader('Cache-Control', 'no-store'); return res.json({ error: v.error, pending: !!v.pending }); }
+      return send(200, { token: makeSession(v.user), user: { email: v.user.email, name: v.user.name, admin: allowed().includes(v.user.email) } });
     }
 
     /* signed-in users only; each sees only their own rows */
     const auth = String(req.headers.authorization || ''), tok = auth.startsWith('Bearer ') ? auth.slice(7) : '';
     let me = tok.startsWith('hl.') ? readSession(tok) : null;
-    if (!me && process.env.APP_TOKEN && tok && !tok.startsWith('hl.') && eq(tok, process.env.APP_TOKEN)) me = { uid: 'owner', email: '', name: '' };
+    if (me && !allowed().includes(me.email)) { /* not an admin: must still be approved (removal revokes at once) */
+      const r = await sql`SELECT 1 FROM users WHERE email = ${me.email} AND status = 'approved'`; if (!r.length) me = null;
+    }
+    if (me) me.admin = allowed().includes(me.email);
+    if (!me && process.env.APP_TOKEN && tok && !tok.startsWith('hl.') && eq(tok, process.env.APP_TOKEN)) me = { uid: 'owner', email: '', name: '', admin: true };
     if (!me) return fail(401, 'unauthorized');
     const uid = me.uid, body = req.body;
 
-    if (path === '/ping' && method === 'GET') return send(200, { ok: true, user: { email: me.email, name: me.name } });
+    /* admin: approve or refuse people who asked for access */
+    if (path === '/admin/users') {
+      if (!me.admin) return fail(403, 'เฉพาะเจ้าของเท่านั้น');
+      if (method === 'GET') return send(200, { users: await sql`SELECT email, name, status, requested_at, decided_at FROM users ORDER BY (status = 'pending') DESC, requested_at DESC LIMIT 200` });
+      if (method === 'POST') {
+        const em = String((body && body.email) || '').trim().toLowerCase(), act = body && body.action;
+        if (!em || em.length > 200 || !['approve', 'deny', 'remove'].includes(act)) return fail(400, 'รูปแบบไม่ถูกต้อง');
+        if (act === 'remove') await sql`DELETE FROM users WHERE email = ${em}`;
+        else { const st = act === 'approve' ? 'approved' : 'denied'; const r = await sql`UPDATE users SET status = ${st}, decided_at = now() WHERE email = ${em} RETURNING email`; if (!r.length) return fail(404, 'ไม่พบคำขอนี้'); }
+        return send(200, { ok: true });
+      }
+    }
+
+    if (path === '/ping' && method === 'GET') return send(200, { ok: true, user: { email: me.email, name: me.name, admin: me.admin } });
 
     if (path === '/backup') {
       if (method === 'GET') {

@@ -606,15 +606,47 @@
       pick('heart', 'จดข้อมูลเกี่ยวกับเธอ', 'ของที่ชอบ ของที่แพ้ และเรื่องที่ควรจำ', factForm)));
   }
 
-  /* Google Identity Services button; the ID token goes only to our own /api/auth/google */
-  function googleButton(el, clientId, onCredential) {
-    const draw = () => {
-      window.google.accounts.id.initialize({ client_id: clientId, callback: (r) => r && r.credential && onCredential(r.credential) });
-      window.google.accounts.id.renderButton(el, { theme: 'outline', size: 'large', text: 'signin_with', shape: 'pill', width: 260, locale: 'th' });
+  /* "Sign in with Google": our own button, Google's popup (token client). The access token goes only to our /api/auth/google */
+  const G_LOGO = '<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>';
+  function googleButton(el, clientId, onToken) {
+    const btn = h('button', { type: 'button', class: 'gsign', disabled: true }, h('span', { class: 'gl' }), h('span', null, 'กำลังเตรียมปุ่ม Google…'));
+    btn.firstChild.innerHTML = G_LOGO; el.replaceChildren(btn);
+    const label = (t) => { btn.lastChild.textContent = t; };
+    const arm = () => {
+      const client = window.google.accounts.oauth2.initTokenClient({
+        client_id: clientId, scope: 'openid email profile',
+        callback: (r) => { btn.classList.remove('busy'); if (r && r.access_token) onToken({ access_token: r.access_token }); else if (r && r.error !== 'popup_closed') toast('เข้าสู่ระบบด้วย Google ไม่สำเร็จ'); },
+        error_callback: () => { btn.classList.remove('busy'); }
+      });
+      btn.disabled = false; label('ดำเนินการต่อด้วย Google');
+      btn.onclick = () => { btn.classList.add('busy'); client.requestAccessToken({ prompt: 'select_account' }); };
     };
-    if (window.google && window.google.accounts) return draw();
-    const sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true; sc.onload = draw;
-    sc.onerror = () => { el.textContent = 'โหลดปุ่ม Google ไม่สำเร็จ ตรวจสอบอินเทอร์เน็ต'; }; document.head.append(sc);
+    if (window.google && window.google.accounts && window.google.accounts.oauth2) return arm();
+    const sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true; sc.onload = arm;
+    sc.onerror = () => label('โหลด Google ไม่สำเร็จ ตรวจสอบอินเทอร์เน็ต'); document.head.append(sc);
+  }
+
+  /* owner only: approve or refuse people who asked to sign in */
+  function adminSection() {
+    const box = h('div', { class: 'adm' }), list = h('div'), status = h('p', { class: 'muted', 'aria-live': 'polite' }, 'กำลังโหลดรายการ…');
+    const label = { pending: 'รออนุมัติ', approved: 'อนุมัติแล้ว', denied: 'ปฏิเสธแล้ว' };
+    const decide = async (email, action) => { try { await Cloud.decideUser(email, action); toast(action === 'approve' ? 'อนุมัติแล้ว' : action === 'deny' ? 'ปฏิเสธแล้ว' : 'ลบแล้ว'); load(); } catch (e) { toast(e.message); } };
+    const row = (u) => h('div', { class: 'urow' },
+      h('div', { class: 'uinfo' }, h('b', null, u.name || u.email), h('span', { class: 'muted' }, u.name ? u.email : ''), h('span', { class: 'ustat ' + u.status }, label[u.status] || u.status)),
+      h('div', { class: 'uact' },
+        u.status !== 'approved' ? h('button', { class: 'btn primary sm', onclick: () => decide(u.email, 'approve') }, 'อนุมัติ') : null,
+        u.status === 'pending' ? h('button', { class: 'btn sm', onclick: () => decide(u.email, 'deny') }, 'ปฏิเสธ') : null,
+        u.status !== 'pending' ? h('button', { class: 'btn sm', onclick: () => { if (confirm('ลบ ' + u.email + ' ออกจากรายการ? เขาจะเข้าใช้ไม่ได้ จนกว่าจะขอใหม่และได้รับอนุมัติ')) decide(u.email, 'remove'); } }, 'ลบ') : null));
+    async function load() {
+      try {
+        const us = await Cloud.adminUsers(); list.replaceChildren(...us.map(row));
+        const n = us.filter((u) => u.status === 'pending').length;
+        status.textContent = us.length ? (n ? `มี ${n} คำขอรออนุมัติ` : 'ไม่มีคำขอรออนุมัติ') : 'ยังไม่มีใครขอเข้าใช้งาน ให้เขากดเข้าสู่ระบบด้วย Google แล้วคำขอจะขึ้นที่นี่';
+      } catch (e) { status.textContent = e.message; }
+    }
+    box.append(h('div', { class: 'section-title tight' }, 'คำขอเข้าใช้งาน'),
+      h('p', { class: 'muted' }, 'คนอื่นกดเข้าสู่ระบบด้วย Google แล้วจะเข้าคิวรอที่นี่ จนกว่าคุณจะอนุมัติ ข้อมูลของแต่ละคนแยกจากกัน'), status, list);
+    load(); return box;
   }
 
   /* optional cloud database: your own Vercel deployment (api/ function + Postgres SQL) */
@@ -664,6 +696,7 @@
       h('div', { class: 'actions' }, h('button', { class: 'btn primary', onclick: () => { const a = h('a', { href: URL.createObjectURL(new Blob([JSON.stringify(exportData(), null, 2)], { type: 'application/json' })), download: `heartlog-${todayStr()}.json` }); document.body.append(a); a.click(); a.remove(); } }, ic('download'), 'ดาวน์โหลดไฟล์สำรอง')),
       field('นำเข้าจากไฟล์สำรอง', imp),
       cloudSection(),
+      Cloud.ready() && Cloud.config().admin ? adminSection() : null,
       h('div', { class: 'actions' }, h('button', { class: 'btn danger', onclick: () => { if (confirm('ลบข้อมูลทั้งหมดถาวร? ไม่สามารถย้อนกลับได้')) { Photos.clear(); db = empty(); save(); closeModal(); ui.tab = 'today'; render(); } } }, ic('trash'), 'ลบข้อมูลทั้งหมด')));
   }
 

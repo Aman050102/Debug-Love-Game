@@ -19,21 +19,21 @@ window.Cloud = (() => {
   }
 
   return {
-    config: () => ({ url: cfg.url || '', connected: !!(cfg.token && cfg.ok), user: cfg.user || null }),
+    config: () => ({ url: cfg.url || '', connected: !!(cfg.token && cfg.ok), user: cfg.user || null, admin: !!cfg.admin }),
     /** public: which Google client the server expects ('' = Google sign-in not set up) */
     async authConfig(url) {
       const base = String((url == null ? cfg.url : url) || '').replace(/\/+$/, '');
       try { const r = await fetch(base + '/api/auth/config'); return r.ok ? (await r.json()).googleClientId || '' : ''; } catch { return ''; }
     },
     /** exchange a Google ID token for this site's session; the server checks the allowlist */
-    async loginGoogle(url, credential) {
+    async loginGoogle(url, token) {
       const u = String(url || '').trim(); if (u && !/^https:\/\//.test(u)) fail('ที่อยู่เว็บต้องขึ้นต้นด้วย https://');
       let res;
-      try { res = await fetch(u.replace(/\/+$/, '') + '/api/auth/google', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ credential }) }); }
+      try { res = await fetch(u.replace(/\/+$/, '') + '/api/auth/google', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(typeof token === 'string' ? { credential: token } : { access_token: token.access_token }) }); }
       catch { fail('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ตรวจสอบอินเทอร์เน็ตและที่อยู่เว็บ'); }
       const j = await res.json().catch(() => ({})); if (!res.ok) fail(j.error || `เซิร์ฟเวอร์ตอบกลับผิดพลาด (${res.status})`);
       const prev = cfg.user && cfg.user.email;
-      cfg = { url: u, token: j.token, ok: true, user: j.user, uploaded: prev === j.user.email ? cfg.uploaded : [] }; persist();
+      cfg = { url: u, token: j.token, ok: true, user: j.user, admin: !!j.user.admin, uploaded: prev === j.user.email ? cfg.uploaded : [] }; persist();
       return j.user;
     },
     configured: () => !!cfg.token,
@@ -44,9 +44,9 @@ window.Cloud = (() => {
       if (u && !/^https:\/\//.test(u)) fail('ที่อยู่เว็บต้องขึ้นต้นด้วย https://');
       if (!String(token || '').trim()) fail('กรุณาใส่รหัสผ่านเข้าใช้');
       cfg = { ...cfg, url: u, token: String(token).trim(), ok: false, user: null, uploaded: [] }; persist();
-      await call('/ping'); cfg.ok = true; persist();
+      const j = await (await call('/ping')).json(); cfg.ok = true; cfg.admin = !!(j.user && j.user.admin); persist();
     },
-    signOut() { cfg.token = ''; cfg.ok = false; cfg.user = null; cfg.uploaded = []; persist(); },
+    signOut() { cfg.token = ''; cfg.ok = false; cfg.user = null; cfg.admin = false; cfg.uploaded = []; persist(); },
     async backup(data, ids, getPhoto, onProgress) {
       const done = new Set(cfg.uploaded || []), todo = ids.filter((id) => !done.has(id) && getPhoto(id)); let n = 0;
       for (const id of todo) {
@@ -58,6 +58,8 @@ window.Cloud = (() => {
     },
     async restore() { return (await call('/backup')).json(); },
     async downloadPhoto(id) { return (await (await call('/photo/' + id)).json()).data; },
+    async adminUsers() { return (await (await call('/admin/users')).json()).users; },
+    async decideUser(email, action) { await call('/admin/users', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, action }) }); },
     markUploaded(ids) { cfg.uploaded = [...new Set([...(cfg.uploaded || []), ...ids])]; persist(); },
     /** upload in <=1M-character parts (platform request bodies are small), then publish */
     async publishShare(html, title) {

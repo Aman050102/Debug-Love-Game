@@ -29,3 +29,4 @@ CREATE TABLE IF NOT EXISTS share_parts (
 CREATE TABLE IF NOT EXISTS user_backups (user_id text PRIMARY KEY, data jsonb NOT NULL, updated_at timestamptz NOT NULL DEFAULT now());
 ALTER TABLE photos ADD COLUMN IF NOT EXISTS user_id text NOT NULL DEFAULT 'owner';
 ALTER TABLE shares ADD COLUMN IF NOT EXISTS user_id text NOT NULL DEFAULT 'owner';
+CREATE TABLE IF NOT EXISTS users (email text PRIMARY KEY, name text, status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','approved','denied')), requested_at timestamptz NOT NULL DEFAULT now(), decided_at timestamptz);
