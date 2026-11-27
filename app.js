@@ -147,7 +147,7 @@
       if (k === 'class') e.className = v;
       else if (k === 'value') e.value = v;
       else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
-      else e.setAttribute(k, v === true ? '' : v);
+      else e.setAttribute(k, v === true ? (k.startsWith('aria-') ? 'true' : '') : v);
     }
     return e;
   };
