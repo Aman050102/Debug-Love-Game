@@ -645,9 +645,9 @@
       const N = Profile.NAMES;
       if (tab === 'sticker') panel.replaceChildren(h('p', { class: 'muted' }, 'ชุดอิโมจิและสติ๊กเกอร์สร้างให้อัตโนมัติจากโปรไฟล์ของคุณ ใช้เป็นอารมณ์ในความทรงจำได้เลย'), h('div', { class: 'pe-stk' }, MOODS.map(([k, t]) => h('div', { class: 'pe-sw' }, h('div', { class: 'pe-s' }, avatarEl(cfg, k, { sticker: true, crop: '30 30 240 240' })), h('small', null, t)))));
       else if (tab === 'hair') panel.replaceChildren(optGrid('hair', '40 40 220 200', N.hair));
-      else if (tab === 'face') panel.replaceChildren(sub('ตา'), optGrid('eyes', '90 100 120 80', N.eyes), sub('คิ้ว'), optGrid('brow', '90 100 120 80', N.brow), sub('ลายบนใบหน้า'), optGrid('extra', '85 95 130 120', N.extra));
+      else if (tab === 'face') panel.replaceChildren(sub('ตา'), optGrid('eyes', '90 100 120 80', N.eyes), sub('คิ้ว'), optGrid('brow', '90 100 120 80', N.brow), sub('ลายบนใบหน้า'), optGrid('extra', '85 95 130 120', N.extra), sub('ปาก'), optGrid('mouth', '100 130 100 80', N.mouth), sub('จมูก'), optGrid('nose', '100 120 100 80', N.nose), sub('แก้ม'), optGrid('cheek', '90 125 120 70', N.cheek));
       else if (tab === 'body') panel.replaceChildren(optGrid('body', '20 120 260 180', N.body));
-      else if (tab === 'items') panel.replaceChildren(sub('แว่นตา'), optGrid('glasses', '70 90 160 110', N.glasses), sub('ของแต่งหัว'), optGrid('acc', '60 30 180 150', N.acc));
+      else if (tab === 'items') panel.replaceChildren(sub('แว่นตา'), optGrid('glasses', '70 90 160 110', N.glasses), sub('ของแต่งหัว'), optGrid('acc', '60 30 180 150', N.acc), sub('ต่างหู'), optGrid('ear', '70 110 160 80', N.ear));
       else panel.replaceChildren(colorRow('hair', 'สีผม'), colorRow('skin', 'สีผิว'), colorRow('clothes', 'สีเสื้อผ้า'), colorRow('bg', 'สีพื้นหลัง'), colorRow('line', 'สีเส้น'));
     }
     const randomize = () => { cfg = Profile.random(cfg.g); drawPreview(); paint(); };
