@@ -611,7 +611,7 @@
 
   /* ---------- profile: first-time gender pick + line-art avatar editor with random + sticker pack ---------- */
   const GENDERS = [['f', 'ผู้หญิง'], ['m', 'ผู้ชาย'], ['x', 'ไม่ระบุ']];
-  /* one avatar node for any style: our line-art builder, or the earlier cartoon styles of "พี่หมี" (chibi, sticker, flat, bear) */
+  /* one avatar node: line-art builder (falls back to the old chibi if a profile ever has another style) */
   const avatarEl = (cfg, mood, o = {}) => {
     const c = Profile.sane(cfg), box = h('span', { class: 'av-box' });
     if (c.style !== 'line') { if (o.bg) box.style.background = c.c.bg; Avatars.mount(box, c.style, mood); } else box.innerHTML = Profile.svg(c, mood, o);
@@ -651,11 +651,9 @@
       else panel.replaceChildren(colorRow('hair', 'สีผม'), colorRow('skin', 'สีผิว'), colorRow('clothes', 'สีเสื้อผ้า'), colorRow('bg', 'สีพื้นหลัง'), colorRow('line', 'สีเส้น'));
     }
     const randomize = () => { cfg = Profile.random(cfg.g); drawPreview(); paint(); };
-    const bro = () => { cfg = Profile.preset(); drawPreview(); paint(); toast('ใส่แบบพี่หมีให้แล้ว ปรับต่อได้ทุกส่วน'); };
     drawPreview(); paint();
     openModal(opts.first ? 'แต่งโปรไฟล์ของคุณ' : 'โปรไฟล์ของฉัน', preview, h('div', { class: 'actions pe-act' },
       h('button', { type: 'button', class: 'btn', onclick: randomize }, ic('shuffle'), 'สุ่มให้เลย'),
-      h('button', { type: 'button', class: 'btn', onclick: bro }, ic('user'), 'แบบพี่หมี'),
       h('button', { type: 'button', class: 'btn primary', onclick: () => { db.profile = cfg; if (save()) { closeModal(); render(); toast('บันทึกโปรไฟล์แล้ว'); } } }, ic('check'), 'บันทึก')),
       gSeg, tabs, where, panel);
   }

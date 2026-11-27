@@ -11,12 +11,12 @@
     line: ['#111111', '#2b1a16', '#0b3036', '#3a3050', '#9a4650', '#1e7a5a', '#4a4a8f', '#5a3a2e']
   };
   const NAMES = {
-    hair: { bro: 'ทรงพี่หมี', hime: 'ฮิเมะ', braid: 'เปียข้าง', spacebuns: 'สองมวย', shag: 'ซอยยุ่ง', bowl: 'ทรงบาวล์', afro: 'แอโฟร', undercut: 'อันเดอร์คัต', topknot: 'จุกมวย', mohawk: 'โมฮอว์ก', bald: 'หัวเลี่ยน', bob: 'บ็อบ', long: 'ยาวตรง', ponytail: 'หางม้า', bun: 'มวย', twin: 'แกละ', curly: 'ลอน', wavy: 'ยาวลอน', cap: 'สั้นเก๋', short: 'สั้น', side: 'แสกข้าง', curlym: 'หยิกสั้น', buzz: 'เกรียน', fringe: 'หน้าม้า', messy: 'ยุ่งๆ' },
-    body: { polo: 'โปโลปกเหลือง', turtleneck: 'คอเต่า', jacket: 'แจ็คเก็ต', stripe: 'ลายทาง', overall: 'เอี๊ยม', uniform: 'ชุดนักเรียน', tee: 'เสื้อยืด', hoodie: 'ฮู้ด', collar: 'เสื้อโปโล', sweater: 'สเวตเตอร์', dress: 'เดรส', blazer: 'เบลเซอร์', tank: 'แขนกุด' },
-    glasses: { teal: 'กลมเขียวเข้ม', cat: 'แคทอาย', sun: 'กันแดด', half: 'ครึ่งกรอบ', none: 'ไม่ใส่', round: 'กลม', small: 'เล็ก', square: 'เหลี่ยม' },
+    hair: { bro: 'ซอยหยัก', hime: 'ฮิเมะ', braid: 'เปียข้าง', spacebuns: 'สองมวย', shag: 'ซอยยุ่ง', bowl: 'ทรงบาวล์', afro: 'แอโฟร', undercut: 'อันเดอร์คัต', topknot: 'จุกมวย', mohawk: 'โมฮอว์ก', bald: 'หัวเลี่ยน', bob: 'บ็อบ', long: 'ยาวตรง', ponytail: 'หางม้า', bun: 'มวย', twin: 'แกละ', curly: 'ลอน', wavy: 'ยาวลอน', cap: 'สั้นเก๋', short: 'สั้น', side: 'แสกข้าง', curlym: 'หยิกสั้น', buzz: 'เกรียน', fringe: 'หน้าม้า', messy: 'ยุ่งๆ' },
+    body: { polo: 'โปโล', turtleneck: 'คอเต่า', jacket: 'แจ็คเก็ต', stripe: 'ลายทาง', overall: 'เอี๊ยม', uniform: 'ชุดนักเรียน', tee: 'เสื้อยืด', hoodie: 'ฮู้ด', collar: 'เสื้อเชิ้ต', sweater: 'สเวตเตอร์', dress: 'เดรส', blazer: 'เบลเซอร์', tank: 'แขนกุด' },
+    glasses: { teal: 'กลมหนา', cat: 'แคทอาย', sun: 'กันแดด', half: 'ครึ่งกรอบ', none: 'ไม่ใส่', round: 'กลม', small: 'เล็ก', square: 'เหลี่ยม' },
     acc: { beanie: 'ไหมพรม', crown: 'มงกุฎ', bunny: 'หูกระต่าย', headphone: 'หูฟัง', halo: 'ฮาโล', wreath: 'มงกุฎดอกไม้', none: 'ไม่มี', bow: 'โบว์', flower: 'ดอกไม้', cap: 'หมวกแก๊ป', cat: 'หูแมว', band: 'ที่คาดผม', star: 'กิ๊บดาว', heart: 'กิ๊บหัวใจ' }
   };
-  NAMES.eyes = { dot: 'จุด', lash: 'ขนตา', oval: 'วงรี' }; NAMES.brow = { none: 'ไม่มี', soft: 'บาง', thick: 'หนา', arch: 'โค้ง' }; NAMES.extra = { none: 'ไม่มี', freckles: 'กระ', mustache: 'หนวด', beard: 'เครา', stubble: 'หนวดเครา จางๆ', mole: 'ไฝ' };
+  NAMES.eyes = { dot: 'จุด', lash: 'ขนตา', oval: 'วงรี' }; NAMES.brow = { none: 'ไม่มี', soft: 'บาง', thick: 'หนา', arch: 'โค้ง' }; NAMES.extra = { none: 'ไม่มี', freckles: 'กระ', mustache: 'หนวด', beard: 'เครา', stubble: 'เคราบางๆ', mole: 'ไฝ' };
   NAMES.style = { line: 'ลายเส้น', chibi: 'ชิบิ' };
   const STYLES = ['line'];
   const LISTS = {
@@ -180,8 +180,6 @@
     PAL, NAMES, LISTS, STYLES, listFor, defaults, random, sane,
     moods: ['neutral', 'smile', 'happy', 'love', 'laugh', 'wow', 'think', 'sad', 'shy', 'wink', 'kiss', 'cool', 'sleepy', 'cry', 'angry', 'sick', 'party', 'star', 'fire', 'gift'],
     svg,
-    /** the earlier chibi look of พี่หมี, drawn in line-art */
-    preset: () => ({ style: 'line', g: 'm', hair: 'bro', body: 'polo', glasses: 'teal', acc: 'none', eyes: 'dot', brow: 'soft', extra: 'stubble', c: { hair: '#15100e', skin: '#e5b48a', clothes: '#ffffff', bg: '#ffe6a8', line: '#2b1a16' } }),
     /** draws into el; returns { set(mood), cfg(c) } like Avatars.mount */
     mount(el, cfg, mood = 'smile', o = {}) {
       const st = { cfg, mood }; const draw = () => { el.innerHTML = svg(st.cfg, st.mood, o); };
