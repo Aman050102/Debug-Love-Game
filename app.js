@@ -773,8 +773,7 @@
   /* optional cloud database: your own Vercel deployment (api/ function + Postgres SQL) */
   function cloudSection() {
     const c = Cloud.config(), box = h('div');
-    const url = h('input', { value: c.url, placeholder: 'เว้นว่างถ้าเปิดแอปจากเว็บที่ deploy แล้ว หรือ https://xxx.vercel.app', autocomplete: 'off', inputmode: 'url' });
-    const showUrl = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || !!c.url; /* on the deployed site the API is on the same origin */
+    const url = { value: '' }; /* the API is always on the same site as the app */
     const token = h('input', { type: 'password', placeholder: 'รหัสผ่านเข้าใช้ (APP_TOKEN)', autocomplete: 'current-password' });
     const status = h('p', { class: 'muted', 'aria-live': 'polite' }, Cloud.ready() ? 'เชื่อมต่อฐานข้อมูลแล้ว' : 'ยังไม่ได้เชื่อมต่อ');
     const run = async (label, fn) => { status.textContent = label + '…'; try { await fn(); } catch (e) { status.textContent = e.message; toast(e.message); } };
@@ -783,7 +782,7 @@
     box.append(h('div', { class: 'section-title tight' }, 'ฐานข้อมูลคลาวด์ (Postgres)'),
       h('p', { class: 'muted' }, 'สำรองข้อมูลและรูปขึ้นฐานข้อมูล SQL ของคุณเอง ใช้ได้หลายเครื่อง และสร้างลิงก์ให้เธอเปิดดูได้ ไม่มีอะไรถูกส่งออกจนกว่าคุณจะเข้าสู่ระบบ ข้อมูลของแต่ละบัญชีแยกกัน'),
       Cloud.ready() ? (c.user ? h('p', { class: 'muted' }, 'เข้าสู่ระบบเป็น ' + (c.user.name ? c.user.name + ' · ' : '') + c.user.email) : null)
-        : h('div', null, showUrl ? field('ที่อยู่เว็บของเซิร์ฟเวอร์', url) : null, gBox,
+        : h('div', null, gBox,
           h('details', { class: 'muted' }, h('summary', null, 'ใช้รหัสผ่านแทน'), field('รหัสผ่านเข้าใช้', token))), status,
       Cloud.ready() ? h('div', { class: 'actions' },
         h('button', { class: 'btn primary', onclick: () => run('กำลังสำรองข้อมูล', async () => {
