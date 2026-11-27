@@ -770,7 +770,6 @@
     const gBox = h('div', { class: 'gbtn' });
     if (!Cloud.ready()) Cloud.authConfig().then((cid) => { if (cid) googleButton(gBox, cid, (cred) => run('กำลังเข้าสู่ระบบ', async () => { await Cloud.loginGoogle(url.value, cred); closeModal(); toast('เข้าสู่ระบบแล้ว'); if (!db.profile) genderPicker(); else settings(); })); });
     box.append(h('div', { class: 'section-title tight' }, 'ฐานข้อมูลคลาวด์ (Postgres)'),
-      h('p', { class: 'muted' }, 'สำรองข้อมูลและรูปขึ้นฐานข้อมูล SQL ของคุณเอง ใช้ได้หลายเครื่อง และสร้างลิงก์ให้เธอเปิดดูได้ ไม่มีอะไรถูกส่งออกจนกว่าคุณจะเข้าสู่ระบบ ข้อมูลของแต่ละบัญชีแยกกัน'),
       Cloud.ready() ? (c.user ? h('p', { class: 'muted' }, 'เข้าสู่ระบบเป็น ' + (c.user.name ? c.user.name + ' · ' : '') + c.user.email) : null)
         : h('div', null, gBox,
           h('details', { class: 'muted' }, h('summary', null, 'ใช้รหัสผ่านแทน'), field('รหัสผ่านเข้าใช้', token))), status,
