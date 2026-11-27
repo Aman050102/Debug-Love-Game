@@ -1,5 +1,5 @@
 /* Cloud — optional sync with YOUR OWN Vercel deployment (api/ function + Postgres) over plain fetch.
-   Nothing is sent anywhere until you enter your site's password (APP_TOKEN) in Settings. See schema.sql. */
+   Nothing is sent anywhere until you sign in with Google (or enter the site password) in Settings. See schema.sql. */
 window.Cloud = (() => {
   const CFG = 'heartlog.cloud.v2';
   const read = () => { try { return JSON.parse(localStorage.getItem(CFG)) || {}; } catch { return {}; } };
@@ -13,13 +13,29 @@ window.Cloud = (() => {
     let res;
     try { res = await fetch(origin() + '/api' + path, { method, headers: { Authorization: 'Bearer ' + cfg.token, ...headers }, body }); }
     catch { fail('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ตรวจสอบอินเทอร์เน็ตและที่อยู่เว็บ'); }
-    if (res.status === 401) fail('รหัสผ่านไม่ถูกต้อง');
+    if (res.status === 401) { if (cfg.ok) { cfg.ok = false; persist(); } fail(cfg.user ? 'หมดอายุการเข้าสู่ระบบ กรุณาเข้าสู่ระบบด้วย Google ใหม่' : 'รหัสผ่านไม่ถูกต้อง'); }
     if (!res.ok) { let m = ''; try { m = (await res.json()).error; } catch { /* not json */ } fail(m || `เซิร์ฟเวอร์ตอบกลับผิดพลาด (${res.status})`); }
     return res;
   }
 
   return {
-    config: () => ({ url: cfg.url || '', connected: !!(cfg.token && cfg.ok) }),
+    config: () => ({ url: cfg.url || '', connected: !!(cfg.token && cfg.ok), user: cfg.user || null }),
+    /** public: which Google client the server expects ('' = Google sign-in not set up) */
+    async authConfig(url) {
+      const base = String(url == null ? cfg.url : url || '').replace(/\/+$/, '');
+      try { const r = await fetch(base + '/api/auth/config'); return r.ok ? (await r.json()).googleClientId || '' : ''; } catch { return ''; }
+    },
+    /** exchange a Google ID token for this site's session; the server checks the allowlist */
+    async loginGoogle(url, credential) {
+      const u = String(url || '').trim(); if (u && !/^https:\/\//.test(u)) fail('ที่อยู่เว็บต้องขึ้นต้นด้วย https://');
+      let res;
+      try { res = await fetch(u.replace(/\/+$/, '') + '/api/auth/google', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ credential }) }); }
+      catch { fail('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ตรวจสอบอินเทอร์เน็ตและที่อยู่เว็บ'); }
+      const j = await res.json().catch(() => ({})); if (!res.ok) fail(j.error || `เซิร์ฟเวอร์ตอบกลับผิดพลาด (${res.status})`);
+      const prev = cfg.user && cfg.user.email;
+      cfg = { url: u, token: j.token, ok: true, user: j.user, uploaded: prev === j.user.email ? cfg.uploaded : [] }; persist();
+      return j.user;
+    },
     configured: () => !!cfg.token,
     ready: () => !!(cfg.token && cfg.ok),
     /** verify the password against the server; keeps it only in this browser */
@@ -27,10 +43,10 @@ window.Cloud = (() => {
       const u = String(url || '').trim();
       if (u && !/^https:\/\//.test(u)) fail('ที่อยู่เว็บต้องขึ้นต้นด้วย https://');
       if (!String(token || '').trim()) fail('กรุณาใส่รหัสผ่านเข้าใช้');
-      cfg = { ...cfg, url: u, token: String(token).trim(), ok: false }; persist();
+      cfg = { ...cfg, url: u, token: String(token).trim(), ok: false, user: null, uploaded: [] }; persist();
       await call('/ping'); cfg.ok = true; persist();
     },
-    signOut() { cfg.token = ''; cfg.ok = false; persist(); },
+    signOut() { cfg.token = ''; cfg.ok = false; cfg.user = null; cfg.uploaded = []; persist(); },
     async backup(data, ids, getPhoto, onProgress) {
       const done = new Set(cfg.uploaded || []), todo = ids.filter((id) => !done.has(id) && getPhoto(id)); let n = 0;
       for (const id of todo) {

@@ -606,6 +606,17 @@
       pick('heart', 'จดข้อมูลเกี่ยวกับเธอ', 'ของที่ชอบ ของที่แพ้ และเรื่องที่ควรจำ', factForm)));
   }
 
+  /* Google Identity Services button; the ID token goes only to our own /api/auth/google */
+  function googleButton(el, clientId, onCredential) {
+    const draw = () => {
+      window.google.accounts.id.initialize({ client_id: clientId, callback: (r) => r && r.credential && onCredential(r.credential) });
+      window.google.accounts.id.renderButton(el, { theme: 'outline', size: 'large', text: 'signin_with', shape: 'pill', width: 260, locale: 'th' });
+    };
+    if (window.google && window.google.accounts) return draw();
+    const sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true; sc.onload = draw;
+    sc.onerror = () => { el.textContent = 'โหลดปุ่ม Google ไม่สำเร็จ ตรวจสอบอินเทอร์เน็ต'; }; document.head.append(sc);
+  }
+
   /* optional cloud database: your own Vercel deployment (api/ function + Postgres SQL) */
   function cloudSection() {
     const c = Cloud.config(), box = h('div');
@@ -613,9 +624,13 @@
     const token = h('input', { type: 'password', placeholder: 'รหัสผ่านเข้าใช้ (APP_TOKEN)', autocomplete: 'current-password' });
     const status = h('p', { class: 'muted', 'aria-live': 'polite' }, Cloud.ready() ? 'เชื่อมต่อฐานข้อมูลแล้ว' : 'ยังไม่ได้เชื่อมต่อ');
     const run = async (label, fn) => { status.textContent = label + '…'; try { await fn(); } catch (e) { status.textContent = e.message; toast(e.message); } };
+    const gBox = h('div', { class: 'gbtn' });
+    if (!Cloud.ready()) Cloud.authConfig().then((cid) => { if (cid) googleButton(gBox, cid, (cred) => run('กำลังเข้าสู่ระบบ', async () => { await Cloud.loginGoogle(url.value, cred); closeModal(); settings(); toast('เข้าสู่ระบบแล้ว'); })); });
     box.append(h('div', { class: 'section-title tight' }, 'ฐานข้อมูลคลาวด์ (Postgres)'),
-      h('p', { class: 'muted' }, 'สำรองข้อมูลและรูปขึ้นฐานข้อมูล SQL ของคุณเอง ใช้ได้หลายเครื่อง และสร้างลิงก์ให้เธอเปิดดูได้ ไม่มีอะไรถูกส่งออกจนกว่าคุณจะใส่รหัสและกดเชื่อมต่อ'),
-      Cloud.ready() ? null : h('div', null, field('ที่อยู่เว็บ (ถ้ามี)', url), field('รหัสผ่านเข้าใช้', token)), status,
+      h('p', { class: 'muted' }, 'สำรองข้อมูลและรูปขึ้นฐานข้อมูล SQL ของคุณเอง ใช้ได้หลายเครื่อง และสร้างลิงก์ให้เธอเปิดดูได้ ไม่มีอะไรถูกส่งออกจนกว่าคุณจะเข้าสู่ระบบ ข้อมูลของแต่ละบัญชีแยกกัน'),
+      Cloud.ready() ? (c.user ? h('p', { class: 'muted' }, 'เข้าสู่ระบบเป็น ' + (c.user.name ? c.user.name + ' · ' : '') + c.user.email) : null)
+        : h('div', null, field('ที่อยู่เว็บ (ถ้ามี)', url), gBox,
+          h('details', { class: 'muted' }, h('summary', null, 'ใช้รหัสผ่านแทน'), field('รหัสผ่านเข้าใช้', token))), status,
       Cloud.ready() ? h('div', { class: 'actions' },
         h('button', { class: 'btn primary', onclick: () => run('กำลังสำรองข้อมูล', async () => {
           const data = JSON.parse(JSON.stringify(db)); const ids = [...usedPhotoIds()]; data.__photoIds = ids;

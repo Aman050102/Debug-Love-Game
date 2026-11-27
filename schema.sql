@@ -23,3 +23,9 @@ CREATE TABLE IF NOT EXISTS share_parts (
   part text NOT NULL,
   PRIMARY KEY (id, i)
 );
+
+-- Accounts (Google sign-in): every row belongs to a user. The API creates/migrates these automatically.
+-- user_id is 'owner' for the first allowed e-mail (adopts older data) or 'g:<google sub>' for others.
+CREATE TABLE IF NOT EXISTS user_backups (user_id text PRIMARY KEY, data jsonb NOT NULL, updated_at timestamptz NOT NULL DEFAULT now());
+ALTER TABLE photos ADD COLUMN IF NOT EXISTS user_id text NOT NULL DEFAULT 'owner';
+ALTER TABLE shares ADD COLUMN IF NOT EXISTS user_id text NOT NULL DEFAULT 'owner';
