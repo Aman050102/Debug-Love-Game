@@ -22,7 +22,7 @@ window.Cloud = (() => {
     config: () => ({ url: cfg.url || '', connected: !!(cfg.token && cfg.ok), user: cfg.user || null }),
     /** public: which Google client the server expects ('' = Google sign-in not set up) */
     async authConfig(url) {
-      const base = String(url == null ? cfg.url : url || '').replace(/\/+$/, '');
+      const base = String((url == null ? cfg.url : url) || '').replace(/\/+$/, '');
       try { const r = await fetch(base + '/api/auth/config'); return r.ok ? (await r.json()).googleClientId || '' : ''; } catch { return ''; }
     },
     /** exchange a Google ID token for this site's session; the server checks the allowlist */
