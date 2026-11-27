@@ -564,3 +564,5 @@ details summary { cursor: pointer; padding: 8px 0; }
 .rate.mood button.on .emo-av .av-box svg { fill: initial; color: initial; }
 .rate.mood button { opacity: .9; filter: none; }
 .rate.mood button.on { opacity: 1; }
+.sheet .actions { flex-wrap: wrap; }
+.sheet .actions .btn { flex: 1 1 auto; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
