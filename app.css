@@ -529,3 +529,5 @@ details summary { cursor: pointer; padding: 8px 0; }
 .pe-styles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .pe-note { text-align: center; padding: 10px 0 4px; }
 .pe-th .av-box, .gp-av .av-box { border-radius: inherit; overflow: hidden; }
+.pe-act { flex-wrap: nowrap; gap: 8px; }
+.pe-act .btn { flex: 1 1 0; min-width: 0; white-space: nowrap; padding: 12px 8px; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
