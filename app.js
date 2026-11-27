@@ -626,41 +626,39 @@
       h('div', { class: 'actions' }, h('button', { class: 'btn', onclick: () => { closeModal(); render(); } }, 'ไว้ก่อน')));
   }
   function profileEditor(opts = {}) {
-    let cfg = Profile.sane(db.profile || Profile.random('x')), tab = 'style', mood = 'smile';
+    let cfg = Profile.sane(db.profile || Profile.random('x')), tab = cfg.style === 'line' ? 'hair' : 'color', mood = 'smile';
     const preview = h('div', { class: 'pe-preview', title: 'แตะเพื่อเปลี่ยนสีหน้า', onclick: () => { const L = ['smile', 'happy', 'love', 'wink', 'shy', 'laugh', 'cool']; mood = L[(L.indexOf(mood) + 1) % L.length]; drawPreview(); } });
     const drawPreview = () => { preview.style.background = cfg.c.bg; preview.replaceChildren(avatarEl(cfg, mood, { bg: true })); };
     const panel = h('div', { class: 'pe-panel' }), tabs = h('div', { class: 'seg pe-tabs', role: 'tablist' }), where = h('div', { class: 'pe-where', 'aria-live': 'polite' });
-    const TABS = [['style', 'สไตล์'], ['hair', 'ผม'], ['face', 'หน้า'], ['body', 'ตัว'], ['items', 'แต่งตัว'], ['color', 'สี'], ['sticker', 'สติ๊กเกอร์']];
+    const TABS_LINE = [['hair', 'ผม'], ['face', 'หน้า'], ['body', 'ตัว'], ['items', 'แต่งตัว'], ['color', 'สี'], ['sticker', 'สติ๊กเกอร์']], TABS_CHIBI = [['color', 'พื้นหลัง'], ['sticker', 'สติ๊กเกอร์']];
     const thumb = (c, crop) => { const s = h('span', { class: 'pe-th' }); s.innerHTML = Profile.svg(c, 'smile', { bg: true, crop }); return s; };
     const pickOpt = (selected, label, th, on) => h('button', { type: 'button', class: 'pe-opt', 'aria-pressed': selected, 'aria-label': label, onclick: on }, th, h('small', null, label));
     const optGrid = (part, crop, label) => h('div', { class: 'pe-grid' }, Profile.listFor(part, cfg.g).map((id) => pickOpt(cfg[part] === id, label[id], thumb({ ...cfg, [part]: id }, crop), () => { cfg = { ...cfg, [part]: id }; drawPreview(); paint(); })));
     const colorRow = (key, title) => h('div', { class: 'pe-colors' }, h('span', { class: 'muted' }, title), h('div', { class: 'pe-dots' }, Profile.PAL[key].map((col) => h('button', { type: 'button', class: 'pe-dot', style: `background:${col}`, 'aria-label': col, 'aria-pressed': cfg.c[key].toLowerCase() === col, onclick: () => { cfg = { ...cfg, c: { ...cfg.c, [key]: col } }; drawPreview(); paint(); } }))));
     const sub = (t) => h('div', { class: 'muted pe-sub' }, t);
-    const lineOnly = () => h('div', { class: 'pe-note' }, h('p', { class: 'muted' }, 'สไตล์นี้เป็นตัวการ์ตูนสำเร็จรูป ปรับทีละชิ้นไม่ได้ ถ้าอยากแต่งผม หน้า และเสื้อผ้าเอง ให้เปลี่ยนเป็นสไตล์ "ลายเส้น"'),
-      h('button', { type: 'button', class: 'btn', onclick: () => { cfg = { ...cfg, style: 'line' }; drawPreview(); paint(); } }, 'ใช้สไตล์ลายเส้น'));
+    const gSeg = h('div', { class: 'seg' }), sSeg = h('div', { class: 'seg' });
     function paint() {
+      const TABS = cfg.style === 'line' ? TABS_LINE : TABS_CHIBI; if (!TABS.some((x) => x[0] === tab)) tab = TABS[0][0];
+      sSeg.replaceChildren(...Profile.STYLES.map((id) => h('button', { type: 'button', 'aria-pressed': cfg.style === id, onclick: () => { cfg = { ...cfg, style: id }; drawPreview(); paint(); } }, Profile.NAMES.style[id])));
+      gSeg.hidden = cfg.style !== 'line';
+      gSeg.replaceChildren(...GENDERS.map(([g, t]) => h('button', { type: 'button', 'aria-pressed': cfg.g === g, onclick: () => { cfg = Profile.sane({ ...Profile.random(g), style: cfg.style, c: cfg.c }); drawPreview(); paint(); } }, t)));
       tabs.replaceChildren(...TABS.map(([k, t]) => h('button', { type: 'button', role: 'tab', 'aria-selected': tab === k, 'aria-pressed': tab === k, onclick: () => { tab = k; paint(); } }, t)));
       const ti = TABS.findIndex((x) => x[0] === tab); where.replaceChildren(h('b', null, TABS[ti][1]), h('span', { class: 'muted' }, `ขั้นที่ ${ti + 1} จาก ${TABS.length}`));
       const N = Profile.NAMES;
-      if (tab === 'style') panel.replaceChildren(h('p', { class: 'muted' }, 'เลือกแนวภาพ ลายเส้นแต่งได้ละเอียดที่สุด ส่วนชิบิ สติ๊กเกอร์ แฟลต และหมี คือตัวการ์ตูนแบบเดิมของพี่หมี'),
-        h('div', { class: 'pe-grid pe-styles' }, Profile.STYLES.map((id) => pickOpt(cfg.style === id, N.style[id], h('span', { class: 'pe-th' }, avatarEl({ ...cfg, style: id }, 'smile', { bg: true })), () => { cfg = { ...cfg, style: id }; drawPreview(); paint(); }))));
-      else if (tab === 'sticker') panel.replaceChildren(h('p', { class: 'muted' }, 'ชุดอิโมจิและสติ๊กเกอร์จากโปรไฟล์ของคุณ ใช้เป็นอารมณ์ในความทรงจำได้เลย'), h('div', { class: 'pe-stk' }, MOODS.map(([k, t]) => h('div', { class: 'pe-sw' }, h('div', { class: 'pe-s' }, avatarEl(cfg, k, { sticker: true, crop: '30 30 240 240' })), h('small', null, t)))));
-      else if (cfg.style !== 'line') panel.replaceChildren(lineOnly());
+      if (tab === 'sticker') panel.replaceChildren(h('p', { class: 'muted' }, 'ชุดอิโมจิและสติ๊กเกอร์สร้างให้อัตโนมัติจากโปรไฟล์ของคุณ ใช้เป็นอารมณ์ในความทรงจำได้เลย'), h('div', { class: 'pe-stk' }, MOODS.map(([k, t]) => h('div', { class: 'pe-sw' }, h('div', { class: 'pe-s' }, avatarEl(cfg, k, { sticker: true, crop: '30 30 240 240' })), h('small', null, t)))));
       else if (tab === 'hair') panel.replaceChildren(optGrid('hair', '40 40 220 200', N.hair));
       else if (tab === 'face') panel.replaceChildren(sub('ตา'), optGrid('eyes', '90 100 120 80', N.eyes), sub('คิ้ว'), optGrid('brow', '90 100 120 80', N.brow), sub('ลายบนใบหน้า'), optGrid('extra', '85 95 130 120', N.extra));
       else if (tab === 'body') panel.replaceChildren(optGrid('body', '20 120 260 180', N.body));
       else if (tab === 'items') panel.replaceChildren(sub('แว่นตา'), optGrid('glasses', '70 90 160 110', N.glasses), sub('ของแต่งหัว'), optGrid('acc', '60 30 180 150', N.acc));
-      else panel.replaceChildren(colorRow('hair', 'สีผม'), colorRow('skin', 'สีผิว'), colorRow('clothes', 'สีเสื้อผ้า'), colorRow('bg', 'สีพื้นหลัง'), colorRow('line', 'สีเส้น'));
+      else if (cfg.style === 'line') panel.replaceChildren(colorRow('hair', 'สีผม'), colorRow('skin', 'สีผิว'), colorRow('clothes', 'สีเสื้อผ้า'), colorRow('bg', 'สีพื้นหลัง'), colorRow('line', 'สีเส้น'));
+      else panel.replaceChildren(colorRow('bg', 'สีพื้นหลัง'));
     }
-    const gSeg = h('div', { class: 'seg' });
-    const redo = () => { gSeg.replaceChildren(...GENDERS.map(([g, t]) => h('button', { type: 'button', 'aria-pressed': cfg.g === g, onclick: () => { cfg = Profile.sane({ ...Profile.random(g), style: cfg.style, c: cfg.c }); drawPreview(); redo(); paint(); } }, t))); };
-    const randomize = () => { const r = Profile.random(cfg.g); cfg = cfg.style === 'line' ? r : { ...cfg, style: pickOne(Profile.STYLES.filter((x) => x !== 'line' && x !== cfg.style)), c: r.c }; drawPreview(); paint(); };
-    const pickOne = (a) => a[Math.floor(Math.random() * a.length)];
-    drawPreview(); paint(); redo();
+    const randomize = () => { const r = Profile.random(cfg.g); cfg = cfg.style === 'line' ? r : { ...cfg, c: { ...cfg.c, bg: r.c.bg } }; drawPreview(); paint(); };
+    drawPreview(); paint();
     openModal(opts.first ? 'แต่งโปรไฟล์ของคุณ' : 'โปรไฟล์ของฉัน', preview, h('div', { class: 'actions pe-act' },
       h('button', { type: 'button', class: 'btn', onclick: randomize }, ic('shuffle'), 'สุ่มให้เลย'),
       h('button', { type: 'button', class: 'btn primary', onclick: () => { db.profile = cfg; if (save()) { closeModal(); render(); toast('บันทึกโปรไฟล์แล้ว'); } } }, ic('check'), 'บันทึก')),
-      gSeg, tabs, where, panel);
+      sSeg, gSeg, tabs, where, panel);
   }
 
   /* "Sign in with Google": our own button, Google's popup (token client). The access token goes only to our /api/auth/google */

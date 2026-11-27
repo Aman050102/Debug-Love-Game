@@ -17,8 +17,8 @@
     acc: { beanie: 'ไหมพรม', crown: 'มงกุฎ', bunny: 'หูกระต่าย', headphone: 'หูฟัง', halo: 'ฮาโล', wreath: 'มงกุฎดอกไม้', none: 'ไม่มี', bow: 'โบว์', flower: 'ดอกไม้', cap: 'หมวกแก๊ป', cat: 'หูแมว', band: 'ที่คาดผม', star: 'กิ๊บดาว', heart: 'กิ๊บหัวใจ' }
   };
   NAMES.eyes = { dot: 'จุด', lash: 'ขนตา', oval: 'วงรี' }; NAMES.brow = { none: 'ไม่มี', soft: 'บาง', thick: 'หนา', arch: 'โค้ง' }; NAMES.extra = { none: 'ไม่มี', freckles: 'กระ', mustache: 'หนวด', beard: 'เครา', mole: 'ไฝ' };
-  NAMES.style = { line: 'ลายเส้น', chibi: 'ชิบิ (พี่หมี)', sticker: 'สติ๊กเกอร์', flat: 'แฟลต', bear: 'หมี' };
-  const STYLES = ['line', 'chibi', 'sticker', 'flat', 'bear'];
+  NAMES.style = { line: 'ลายเส้น', chibi: 'ชิบิ' };
+  const STYLES = ['line', 'chibi'];
   const LISTS = {
     hair: { f: ['bob', 'long', 'ponytail', 'bun', 'twin', 'curly', 'wavy', 'cap', 'hime', 'braid', 'spacebuns', 'shag', 'bowl'], m: ['short', 'side', 'curlym', 'buzz', 'fringe', 'messy', 'undercut', 'afro', 'topknot', 'mohawk', 'bowl', 'bald'] },
     body: { f: ['tee', 'hoodie', 'collar', 'dress', 'sweater', 'tank', 'blazer', 'turtleneck', 'jacket', 'stripe', 'overall', 'uniform'], m: ['tee', 'hoodie', 'collar', 'sweater', 'blazer', 'tank', 'turtleneck', 'jacket', 'stripe', 'overall', 'uniform'] },
@@ -38,7 +38,7 @@
   const sane = (cfg) => { // tolerate old/partial data
     const g = ['f', 'm', 'x'].includes(cfg && cfg.g) ? cfg.g : 'x', d = defaults(g), c = (cfg && cfg.c) || {};
     const ok = (v, a, f) => (a.includes(v) ? v : f);
-    return { style: ok(cfg && cfg.style, STYLES, 'line'), g, eyes: ok(cfg && cfg.eyes, LISTS.eyes, 'dot'), brow: ok(cfg && cfg.brow, LISTS.brow, 'soft'), extra: ok(cfg && cfg.extra, LISTS.extra, 'none'), hair: ok(cfg && cfg.hair, LISTS.hair[g], d.hair), body: ok(cfg && cfg.body, LISTS.body[g], d.body), glasses: ok(cfg && cfg.glasses, LISTS.glasses, 'none'), acc: ok(cfg && cfg.acc, LISTS.acc, 'none'),
+    return { style: ok(cfg && (['sticker', 'flat', 'bear'].includes(cfg.style) ? 'chibi' : cfg.style), STYLES, 'line'), g, eyes: ok(cfg && cfg.eyes, LISTS.eyes, 'dot'), brow: ok(cfg && cfg.brow, LISTS.brow, 'soft'), extra: ok(cfg && cfg.extra, LISTS.extra, 'none'), hair: ok(cfg && cfg.hair, LISTS.hair[g], d.hair), body: ok(cfg && cfg.body, LISTS.body[g], d.body), glasses: ok(cfg && cfg.glasses, LISTS.glasses, 'none'), acc: ok(cfg && cfg.acc, LISTS.acc, 'none'),
       c: { hair: /^#[0-9a-f]{6}$/i.test(c.hair) ? c.hair : d.c.hair, skin: /^#[0-9a-f]{6}$/i.test(c.skin) ? c.skin : d.c.skin, clothes: /^#[0-9a-f]{6}$/i.test(c.clothes) ? c.clothes : d.c.clothes, bg: /^#[0-9a-f]{6}$/i.test(c.bg) ? c.bg : d.c.bg, line: /^#[0-9a-f]{6}$/i.test(c.line) ? c.line : d.c.line } };
   };
 
