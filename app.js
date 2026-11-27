@@ -497,16 +497,6 @@
           if (save()) { Photos.remove(e.photoId); } else db.emojis = prev;
           drawMoods();
         } }, '×'))));
-      const input = h('input', { type: 'file', accept: 'image/*', onchange: async () => {
-        const f = input.files[0]; if (!f) return;
-        try {
-          const id = await Photos.add(await emojiFromFile(f)), name = (prompt('ตั้งชื่ออิโมจินี้ (ไม่ใส่ก็ได้)') || '').trim().slice(0, 20);
-          const ne = { id: uid(), photoId: id, name };
-          db.emojis = [...(db.emojis || []), ne]; if (!save()) { db.emojis.pop(); Photos.remove(id); return; }
-          mood = 'e:' + ne.id; drawMoods();
-        } catch { toast('ไม่สามารถเปิดรูปนี้ได้'); }
-      } });
-      moodBox.append(h('label', { class: 'mood-add', title: 'อัปโหลดอิโมจิของคุณเอง' }, ic('plus'), input));
     };
     drawMoods();
     const picker = photoPicker(ids);
